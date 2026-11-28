@@ -48,12 +48,16 @@ $warning-bg-subtle: $alerte-fond;
 $warning-border-subtle: $alerte-fond;
 
 // Boutons
-
 $btn-border-width: 2px;
 $btn-padding-y: 10px;
 $btn-padding-x: 22px;
 $btn-border-radius: 8px;
 $btn-disabled-opacity: 1;
+
+// Polices
+$font-family-base: Inter, system-ui, sans-serif;
+$headings-font-family: Fraunces, Georgia, serif;
+$headings-font-weight: 600;
 
 
 
@@ -66,6 +70,32 @@ $btn-disabled-opacity: 1;
 // ============================================================
 // 4. Nos styles (après Bootstrap)
 // ============================================================
+
+// Polices, services par notre serveur (pas d'appel à Google Fonts, RGPD)
+@font-face {
+    font-family: Fraunces;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/fraunces-v38-latin-600.woff2')
+    format('woff2');
+}
+
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/inter-v20-latin-regular.woff2');
+}
+
+@font-face {
+    font-family: Inter Bold;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/inter-v20-latin-700.woff2');
+}
 
 // Bouton principal : chocolat au survol et au clic
 .btn-primary {
