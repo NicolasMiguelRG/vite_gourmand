@@ -155,15 +155,15 @@ a:not(.btn):focus-visible {
     outline-color: $neutre-fond !important;
 }
 
-// Titres : hauteurs de ligne de la charte 
+// Titres : hauteurs de ligne de la charte
 h2 { line-height: 1.25; }
-h3 { line-height: 1.3; }
+h3, .h3 { line-height: 1.3; }
 
 // Titres : tailles agrandies sur ordinateur (à partir de 992 px)
 @include media-breakpoint-up(lg) {
     h1 { font-size: 2.5rem; }
     h2 { font-size: 2rem; }
-    h3 { font-size: 1.5rem; }
+    h3, .h3 { font-size: 1.5rem; }
 }
 
 // Navigation : barre chocolat (mockups)
@@ -267,3 +267,30 @@ h3 { line-height: 1.3; }
     }
 }
 
+// Pied de page : fond chocolat et textes crème (mockups)
+.pied-de-page {
+    background-color: $marque-chocolat;
+    color: $neutre-fond;
+}
+
+// Pied de page : horaires en deux colonnes alignées (jour, horaire)
+.pied-de-page .horaires {
+    display: grid;
+    grid-template-columns: 7rem auto;
+    row-gap: 0.25rem;
+}
+.pied-de-page .horaires dt {
+    font-weight: 400;
+}
+.pied-de-page .horaires dd {
+    margin: 0;
+}
+
+// Pied de page : liens crème soulignés, espacés (mockups)
+.pied-de-page a,
+.pied-de-page a:hover {
+    color: $neutre-fond;
+}
+.pied-de-page li + li {
+    margin-top: 0.5rem;
+}
