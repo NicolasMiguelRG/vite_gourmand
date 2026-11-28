@@ -59,7 +59,7 @@ Les 17 couleurs sont enregistrées comme styles dans Figma, rangées en trois gr
 
 | Style                   | Couleur           | Usage                                                                           |
 | ----------------------- | ----------------- | ------------------------------------------------------------------------------- |
-| Neutre/Fond             | `#F5EBDD` (crème) | Fond des pages ; textes sur fond chocolat                                       |
+| Neutre/Fond             | `#F5EBDD` (crème) | Fond des pages ; textes et contour de focus sur fond chocolat                   |
 | Neutre/Surface          | `#FFFDF9`         | Cartes, champs de formulaire, lignes de tableau, panneaux                       |
 | Neutre/Texte            | `#2E1F14`         | Titres et texte courant, contour de focus                                       |
 | Neutre/Texte secondaire | `#5A4636`         | Informations secondaires, aides sous les champs, exemples de saisie             |
@@ -95,15 +95,19 @@ Le jaune « Attention » est réservé à ce qui demande une vigilance, comme l'
 | Titres | **Fraunces** | Ses formes rondes et généreuses ont un côté « fait maison », qui correspond à une petite entreprise de deux personnes présentant son savoir-faire. Inspirée de caractères du début du XXᵉ siècle, elle renforce l'aspect traditionnel. Écartées : Lora (plus neutre) et Playfair Display (plus « gastronomie chic »). |
 | Texte  | **Inter**    | Conçue pour les écrans et les interfaces : grande hauteur des minuscules, très lisible en petite taille.                                                                                                                                                                                                              |
 
+Seules les graisses utiles sont chargées : Fraunces SemiBold (600) pour les titres, Inter Regular (400) pour le texte, et Inter Bold (700) pour les mots mis en gras (`<strong>`, lien de la page en cours). Sans ce dernier fichier, le navigateur fabriquerait un « faux gras » en épaississant le Regular, moins net.
+
 Les deux polices sont libres (licence SIL Open Font License) : elles peuvent être utilisées dans un projet commercial, hébergées et modifiées.
 
 ### Hébergement des polices
 
-Les fichiers des polices seront téléchargés et servis par le serveur du site, et non chargés depuis les serveurs de Google Fonts. Charger une police depuis Google transmet l'adresse IP du visiteur, qui est une donnée personnelle. Le tribunal régional de Munich (20 janvier 2022) a jugé que cette transmission, faite sans consentement, violait le RGPD, puisque l'hébergement local était possible.
+Les fichiers des polices (format woff2) sont servis par le serveur du site, et non chargés depuis les serveurs de Google Fonts. Cela a été vérifié dans l'onglet Réseau des outils de développement du navigateur : les polices viennent du site lui-même, sans aucun appel à Google. Charger une police depuis Google transmet l'adresse IP du visiteur, qui est une donnée personnelle. Le tribunal régional de Munich (20 janvier 2022) a jugé que cette transmission, faite sans consentement, violait le RGPD, puisque l'hébergement local était possible.
 
 ### Tailles
 
 Le texte courant est à 16 px, la taille par défaut des navigateurs. Les titres sont plus petits sur mobile que sur ordinateur. La hauteur de ligne est serrée pour les titres, courts et grands, et aérée (150 %) pour les paragraphes. L'espacement des lettres reste celui prévu par les créateurs des polices.
+
+Le site passe des tailles « mobile » aux tailles « bureau » à partir de **992 px** de large : c'est aussi la largeur à laquelle la navigation passe du menu repliable aux liens en ligne. Le site change ainsi de disposition à un seul endroit. Une tablette tenue verticalement garde la présentation mobile ; tenue horizontalement, elle passe à la présentation bureau. Dans le code, les tailles sont exprimées en `rem` (1 rem = 16 px) : elles suivent la taille de texte choisie par la personne dans son navigateur.
 
 | Style       | Police            | Mobile | Bureau | Hauteur de ligne | Usage                                       |
 | ----------- | ----------------- | ------ | ------ | ---------------- | ------------------------------------------- |
@@ -122,7 +126,8 @@ Le client n'a pas fourni de logo, et l'expression du besoin n'en demande pas. Le
 - **Symbole** : une cloche de service, qui évoque le métier de traiteur, et trois étincelles, qui évoquent les événements festifs. Les formes sont simples pour rester lisibles à 32 px. Le symbole est dessiné spécialement, et non pris dans une bibliothèque d'icônes, car un logo doit être propre à l'entreprise. Pistes écartées : une assiette avec des couverts (illisible en petit) et un monogramme « V&G » (illisible en petit, et il ne dit rien du métier).
 - **Nom** : « Vite & Gourmand » en Fraunces, la police des titres.
 - **Deux versions** : sur fond clair, cloche chocolat et étincelles caramel (`Marque/Accent`) ; sur fond chocolat, tout en crème (`Neutre/Fond`), car le caramel n'y serait pas assez contrasté.
-  Le symbole seul servira aussi d'icône d'onglet du navigateur (_favicon_).
+- **Icône d'onglet (_favicon_)** : le symbole en version fond clair, posé sur un carré crème (`Neutre/Fond`) de 64 px aux angles arrondis de 12 px. Sans ce carré, la cloche chocolat serait presque invisible sur les onglets sombres des navigateurs (mode sombre).
+- **Dans la barre de navigation**, seul le symbole est une image ; le nom « Vite & Gourmand » est un vrai texte en Fraunces. Il reste net à toutes les tailles et il est lu par les lecteurs d'écran ; l'image, décorative, a donc un texte alternatif vide.
 
 ## Composants
 
@@ -140,11 +145,13 @@ Chaque composant est enregistré dans Figma comme un composant réutilisable : s
 | Principal, désactivé | Neutre/Bordure    | Neutre/Blanc      | —                                      |
 | Secondaire           | transparent       | Marque/Principale | Marque/Principale, 2 px, à l'intérieur |
 | Secondaire, survol   | Marque/Chocolat   | Neutre/Blanc      | Marque/Chocolat, 2 px, à l'intérieur   |
+| Secondaire, focus    | transparent       | Marque/Principale | Neutre/Texte, 3 px, à l'extérieur      |
 
 - **Taille** : 48 px de haut (texte de 24 px et marges de 12 px), confortable au doigt sur mobile ; rayon d'angle de 8 px. Le contour du bouton secondaire est placé à l'intérieur, pour qu'il garde la même hauteur que le bouton principal.
 - **Hiérarchie** : un seul bouton principal par écran, pour l'action attendue (« Commander », « Suivant »). Le bouton secondaire sert aux actions de retour ou d'annulation (« Retour », « Réinitialiser les filtres »).
 - **Survol du bouton secondaire** : un simple changement de couleur du contour et du texte était trop discret. Le bouton se remplit de chocolat, et son texte devient blanc. Le changement est animé en deux temps : le contour passe au chocolat (environ 0,1 s), puis le fond se remplit et le texte devient blanc au même moment (environ 0,15 s). L'animation dure moins de 0,3 s, sinon le bouton paraîtrait lent. Elle est supprimée pour les personnes qui ont demandé à réduire les animations dans leur système (`prefers-reduced-motion`) : elles voient directement l'état final.
-- **Focus : une règle unique pour tout le site.** Le survol concerne la souris ; le focus concerne la navigation au clavier (touche Tab), utilisée par les personnes qui n'ont pas de souris ou qui utilisent un lecteur d'écran. Tout élément cliquable (bouton, lien, champ) reçoit au focus un contour `Neutre/Texte` de 3 px à l'extérieur, contrasté à 13,47:1 sur le fond crème. Le bouton principal en sert d'exemple sur la planche.
+- **Focus : une règle unique pour tout le site.** Le survol concerne la souris ; le focus concerne la navigation au clavier (touche Tab), utilisée par les personnes qui n'ont pas de souris ou qui utilisent un lecteur d'écran. Tout élément cliquable (bouton, lien, champ) reçoit au focus un contour `Neutre/Texte` de 3 px à l'extérieur, contrasté à 13,47:1 sur le fond crème. Le bouton principal en sert d'exemple sur la planche. Au focus, un bouton garde ses couleurs normales : seul le contour s'ajoute. Deux adaptations : sur la barre de navigation chocolat, le contour devient crème (`Neutre/Fond`, 8,55:1), car un contour brun foncé y serait invisible ; autour des liens, ses angles sont arrondis de 4 px (les boutons gardent leurs 8 px). Le contour n'apparaît qu'au clavier, pas au clic de la souris.
+- **Clic** : au moment de l'appui, les boutons gardent la couleur du survol (chocolat). La charte ne définit pas d'état propre au clic, pour ne pas introduire une couleur supplémentaire.
 - **Bouton désactivé** : il sert au bouton « Commander » de la vue détaillée d'un menu épuisé. Il est toujours accompagné d'une phrase qui explique pourquoi (« Ce menu est épuisé. »), car un bouton grisé ne dit pas pourquoi on ne peut pas cliquer. La phrase ne fait pas partie du composant : le bouton désactivé peut servir ailleurs avec une autre explication.
 
 ### Étiquettes
@@ -194,6 +201,18 @@ Le tableau de la planche représente la liste des commandes de l'espace employé
 - Lignes en `Neutre/Surface`, séparées par un trait fin `Neutre/Bordure`.
 - Lien « Voir » en `Marque/Principale`, souligné, pour être reconnu comme un lien sans dépendre de la couleur.
 
+### Navigation
+
+La barre de navigation est présente sur toutes les pages. Elle a été précisée pendant la réalisation du gabarit du site, avec quelques animations choisies en voyant les pages construites.
+
+- **Barre** : fond `Marque/Chocolat`, logo en version fond foncé, liens en crème (8,55:1), non soulignés : le contexte de la barre suffit à les reconnaître. Sur ordinateur, le logo est à gauche et les liens à droite, alignés sur le contenu de la page.
+- **Ordre des liens** : Accueil, Menus, Contact, Connexion. Le lien du compte (Connexion, puis Déconnexion une fois connecté) est placé en dernier, à droite sur ordinateur, selon une convention courante.
+- **Menu ouvert sur mobile** : panneau `Neutre/Surface` sur toute la largeur, liens en `Neutre/Texte` sur des zones de 48 px de haut, séparés par des traits fins `Neutre/Bordure`.
+- **Page en cours** : sur mobile, le lien est en gras avec une barre `Marque/Principale` de 4 px sur son bord gauche ; sur ordinateur, il est en gras et souligné d'un trait crème de 2 px. La page en cours ne se repère donc pas à la couleur seule.
+- **Retour visuel au clic** : au moment de l'appui, le lien « s'enfonce » (il est réduit à 98 % de sa taille) et prend un fond : crème (`Neutre/Fond`) dans le panneau mobile, `Neutre/Texte` aux angles arrondis de 8 px sur la barre chocolat, pour que le texte crème reste lisible. L'effet est instantané, sans animation.
+- **Animation des séparateurs** : à l'ouverture du menu mobile, chaque trait se dessine de gauche à droite en 0,7 s, en cascade (chaque trait part 0,1 s après celui du dessus), et suit ainsi le panneau qui descend. Il n'y a pas d'animation à la fermeture. Cette animation est décorative et ne bloque aucune action : elle peut durer plus longtemps que celle des boutons, limitée à 0,3 s pour qu'un bouton ne paraisse pas lent à réagir.
+- **Réduction des animations** : comme pour le bouton secondaire, l'animation des séparateurs est supprimée pour les personnes qui ont demandé à réduire les animations (`prefers-reduced-motion`) : les traits s'affichent directement.
+
 ## Accessibilité
 
 Le site doit être accessible conformément au RGAA. Pour les couleurs, le RGAA reprend les seuils de contraste des WCAG : **4,5:1** pour le texte et **3:1** pour les éléments graphiques utiles à la compréhension (bordures de champs, icônes, indicateur de focus).
@@ -218,6 +237,8 @@ Tous les textes atteignent au moins le niveau AA, et la plupart le niveau AAA (7
 | Bordure des champs sur surface (graphique)            | 4,05:1                   | supérieur à 3:1 |
 | Étoiles des avis sur fond crème (graphique)           | 3,46:1                   | supérieur à 3:1 |
 | Contour de focus sur fond crème (graphique)           | 13,47:1                  | supérieur à 3:1 |
+| Contour de focus crème sur chocolat (graphique)       | 8,55:1                   | supérieur à 3:1 |
+| Barre caramel de la page en cours sur surface         | 5,80:1                   | supérieur à 3:1 |
 
 L'extension ne mesure pas un texte posé sur un fond transparent, comme celui du bouton secondaire. Ce contraste a été vérifié avec WebAIM :
 
@@ -239,6 +260,8 @@ L'extension ne mesure pas un texte posé sur un fond transparent, comme celui du
 - liens soulignés dans le texte ;
 - libellés de champ toujours visibles ;
 - contour de focus visible sur tout élément cliquable ;
+- lien d'évitement « Aller au contenu » : premier lien de chaque page, invisible tant qu'on n'y arrive pas au clavier, il permet de passer directement au contenu sans traverser la navigation ;
+- animations supprimées pour les personnes qui ont demandé à les réduire ;
 - boutons et champs de 48 px de haut ;
 - bouton désactivé toujours accompagné d'une explication ;
 - montants jamais séparés de leur symbole « € » (espace insécable).
