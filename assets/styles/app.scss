@@ -1,7 +1,96 @@
-// Couleurs de la charte graphique, qui remplacent celles de Bootstrap
-$primary: #8A5A1E;     // Marque/Principale (caramel foncé)
-$body-bg: #F5EBDD;     // Neutre/Fond (crème)
-$body-color: #2E1F14;  // Neutre/Texte
+// ============================================================
+// 1. Palette de la charte graphique (noms des styles Figma)
+// ============================================================
 
-// Bootstrap, fabriqué avec nos couleurs
-@import 'bootstrap'; 
+// Marque
+$marque-principale: #8A5A1E;        // caramel foncé : boutons, liens
+$marque-chocolat: #5C3A21;          // survols, navigation, pied de page, en-têtes de tableau
+$marque-secondaire-fond: #E1E8D5;   // vert sauge clair : étiquettes, encadré d'information
+$marque-secondaire-texte: #3E5233;  // vert sauge foncé : texte des étiquettes
+$marque-accent: #A8731C;            // caramel : étoiles des avis, jamais pour du texte
+
+// Neutres
+$neutre-fond: #F5EBDD;              // crème : fond de page
+$neutre-surface: #FFFDF9;           // cartes, champs, lignes de tableau
+$neutre-texte: #2E1F14;             // texte principal, contour du focus
+$neutre-texte-secondaire: #5A4636;  // informations secondaires
+$neutre-bordure: #8C7A68;           // contours des champs, séparateurs
+$neutre-blanc: #FFFFFF;             // texte sur les boutons et sur le chocolat
+
+// États
+$succes-texte: #2A6B33;
+$succes-fond: #D6EBD6;
+$erreur-texte: #A3261E;
+$erreur-fond: #F6CDC7;
+$alerte-texte: #7A4B00;
+$alerte-fond: #FFF1CC;
+
+// ============================================================
+// 2. Variables de Bootstrap remplacées par la charte
+// ============================================================
+$primary: $marque-principale;
+$body-bg: $neutre-fond;
+$body-color: $neutre-texte;
+
+// Alertes : succès
+$success-text-emphasis: $succes-texte;
+$success-bg-subtle: $succes-fond;
+$success-border-subtle: $succes-fond;
+
+// Alertes : erreur
+$danger-text-emphasis: $erreur-texte;
+$danger-bg-subtle: $erreur-fond;
+$danger-border-subtle: $erreur-fond;
+
+// Alertes : attention
+$warning-text-emphasis: $alerte-texte;
+$warning-bg-subtle: $alerte-fond;
+$warning-border-subtle: $alerte-fond;
+
+// Boutons
+
+$btn-border-width: 2px;
+$btn-padding-y: 10px;
+$btn-padding-x: 22px;
+$btn-border-radius: 8px;
+$btn-disabled-opacity: 1;
+
+
+
+// ============================================================
+// 3. Bootstrap, fabriqué avec nos couleurs
+// ============================================================
+@import 'bootstrap';
+
+
+// ============================================================
+// 4. Nos styles (après Bootstrap)
+// ============================================================
+
+// Bouton principal : chocolat au survol et au clic
+.btn-primary {
+    --bs-btn-hover-bg: #{$marque-chocolat};
+    --bs-btn-hover-border-color: #{$marque-chocolat};
+    --bs-btn-active-bg: #{$marque-chocolat};
+    --bs-btn-active-border-color: #{$marque-chocolat};
+    --bs-btn-disabled-bg: #{$neutre-bordure};
+    --bs-btn-disabled-border-color: #{$neutre-bordure};
+    --bs-btn-disabled-color: #{$neutre-blanc};
+}
+
+// Bouton secondaire : rempli de chocolat au survol et au clic
+.btn-outline-primary {
+    --bs-btn-hover-bg: #{$marque-chocolat};
+    --bs-btn-hover-border-color: #{$marque-chocolat};
+    --bs-btn-hover-color: #{$neutre-blanc};
+    --bs-btn-active-bg: #{$marque-chocolat};
+    --bs-btn-active-border-color: #{$marque-chocolat};
+    --bs-btn-active-color: #{$neutre-blanc};
+    transition: border-color 0.1s,
+                background-color 0.15s 0.1s,
+                color 0.15s 0.1s;
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
