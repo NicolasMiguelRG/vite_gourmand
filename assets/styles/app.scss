@@ -59,6 +59,12 @@ $font-family-base: Inter, system-ui, sans-serif;
 $headings-font-family: Fraunces, Georgia, serif;
 $headings-font-weight: 600;
 
+// Tailles des titres sur mobile (agrandis sur ordinateur dans la partie 4)
+$enable-rfs: false;
+$h1-font-size: 2rem;
+$h2-font-size: 1.5rem;
+$h3-font-size: 1.25rem;
+
 
 
 // ============================================================
@@ -123,4 +129,15 @@ $headings-font-weight: 600;
         transition: none;
     }
 }
+
+// Titres : tailles agrandies sur ordinateur (à partir de 992 px)
+@include media-breakpoint-up(lg) {
+    h1 { font-size: 2.5rem; }
+    h2 { font-size: 2rem; }
+    h3 { font-size: 1.5rem; }
+}
+
+// Titres : hauteurs de ligne de la charte 
+h2 { line-height: 1.25; }
+h3 { line-height: 1.3; }
 
