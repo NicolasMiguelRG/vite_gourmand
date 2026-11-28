@@ -1,0 +1,7 @@
+// Couleurs de la charte graphique, qui remplacent celles de Bootstrap
+$primary: #8A5A1E;     // Marque/Principale (caramel foncé)
+$body-bg: #F5EBDD;     // Neutre/Fond (crème)
+$body-color: #2E1F14;  // Neutre/Texte
+
+// Bootstrap, fabriqué avec nos couleurs
+@import 'bootstrap'; 
