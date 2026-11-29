@@ -36,3 +36,27 @@ jobs:
           php bin/console asset-map:compile
           php bin/console cache:clear
           FIN
+  release:
+    needs: deployer
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Récupérer le code et ses étiquettes
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Créer la release suivante
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          derniere=$(git tag --list 'v0.*' --sort=-v:refname | head -n 1)
+          if [ -z "$derniere" ]; then
+            version=v0.1
+          else
+            version="v0.$(( ${derniere#v0.} + 1 ))"
+          fi
+          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes
