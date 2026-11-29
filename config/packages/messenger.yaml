@@ -18,7 +18,10 @@ framework:
             messenger.bus.default: []
 
         routing:
-            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+            # Mails envoyés directement, sans file d'attente : volume faible pour un traiteur
+            # et aucun programme permanent à faire tourner sur l'hébergement.
+            # Un échec d'envoi est journalisé sans annuler l'action (05-conception.md).
+            # La file d'attente reste une évolution possible (02-cahier-des-charges.md).
             Symfony\Component\Notifier\Message\ChatMessage: async
             Symfony\Component\Notifier\Message\SmsMessage: async
 

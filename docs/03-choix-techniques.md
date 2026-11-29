@@ -24,7 +24,7 @@ Les versions, les durées de maintenance et les prix cités dans ce document ont
 | Base de données relationnelle | MariaDB 11.8 LTS |
 | Base de données non relationnelle | MongoDB (MongoDB Atlas) |
 | Adresses et distances | API de la Géoplateforme de l'IGN |
-| Envoi de mails | Symfony Mailer : Mailpit en développement, Brevo en préproduction et en production |
+| Envoi de mails | Symfony Mailer : Mailpit en développement, SMTP d'alwaysdata en préproduction et en production |
 | Génération de PDF | Dompdf |
 | Hébergement | alwaysdata (préproduction et production) |
 | Déploiement | Pipeline GitHub Actions |
@@ -155,7 +155,7 @@ En préproduction et en production, la base est hébergée sur **MongoDB Atlas**
 
 MongoDB est une société américaine, ce qui fait exception à mon critère de prestataires français. Ce choix reste acceptable pour deux raisons :
 - **aucune donnée personnelle** n'est copiée dans cette base (ni nom, ni adresse, ni coordonnées) ;
-- le cluster est créé dans une **région européenne**.
+- le cluster est créé dans la **région Paris** (AWS eu-west-3) : les données restent en France.
 
 L'offre gratuite ne comprend ni sauvegarde ni garantie de disponibilité. Ce n'est pas bloquant : les documents sont une copie et peuvent être reconstitués à tout moment depuis la base relationnelle. Si le besoin grandit, il suffira de passer à une offre payante d'Atlas, sans changer le code.
 
@@ -204,14 +204,15 @@ Les mails (bienvenue, réinitialisation du mot de passe, confirmation de command
 | Environnement | Service | Raison |
 |---|---|---|
 | Local | **Mailpit** | Fausse boîte de réception qui intercepte et affiche tous les mails : aucun ne part réellement, on peut tester avec de fausses adresses. |
-| Préproduction et production | **Brevo** | Société française, offre gratuite de 300 mails par jour, envoi par SMTP ou par API. La préproduction utilise le même service que la production pour tester dans les conditions réelles. |
+| Préproduction et production | **SMTP d'alwaysdata** | Inclus dans l'offre de l'hébergeur, en France. Les mails envoyés depuis l'adresse du compte (`@alwaysdata.net`) sont authentifiés par alwaysdata (SPF, DKIM et DMARC validés lors du test). La préproduction utilise le même service que la production pour tester dans les conditions réelles. |
 
-**Dimensionnement :** une commande génère en général deux mails (confirmation, puis fin de commande), jusqu'à quatre ou cinq si elle est modifiée ou annulée. Avec les inscriptions et les autres envois, 300 mails par jour couvrent plusieurs dizaines de commandes par jour, bien au-delà de l'activité d'un traiteur. Si le besoin grandit, il suffit de passer au premier forfait payant de Brevo, sans modifier le code. Un mail qui ne part pas n'annule jamais une commande : l'erreur est enregistrée dans le journal des erreurs.
+**Dimensionnement :** une commande génère en général deux mails (confirmation, puis fin de commande), jusqu'à quatre ou cinq si elle est modifiée ou annulée. Avec les inscriptions et les autres envois, cela représente quelques dizaines de mails par jour au plus pour un traiteur. Les mails sont envoyés directement, sans file d'attente (voir `07-deploiement.md`). Si le besoin grandit, ou avec un nom de domaine au nom du client, il suffit de changer de service d'envoi (Brevo, par exemple) dans la variable d'environnement, sans modifier le code. Un mail qui ne part pas n'annule jamais une commande : l'erreur est enregistrée dans le journal des erreurs.
 
 | Alternative | Raison |
 |---|---|
 | Mailjet | Offre gratuite plus limitée (200 mails par jour). |
-| Gmail en SMTP | Pas conçu pour un site web : risque élevé de classement en indésirables. |
+| Gmail en SMTP | Compte personnel utilisé pour une entreprise, mot de passe d'application à créer, et limite d'envoi basse pour un compte gratuit. |
+| Brevo | Choisi au départ (société française, 300 mails par jour gratuits). Mais Brevo ne peut authentifier qu'un nom de domaine que l'on possède : sans domaine, il remplace l'adresse d'expédition par une adresse en `@brevosend.com`, et les mails risquent d'être classés en indésirables. Il redevient un bon choix avec un nom de domaine. |
 
 ## Génération de PDF
 
@@ -262,7 +263,7 @@ Dans le cadre du projet, l'hébergement est souscrit sur mon compte de prestatai
 | PHP | 8.4 | 8.4 | 8.4 |
 | Base relationnelle | MariaDB 11.8 (conteneur) | MariaDB 11.8 | MariaDB 11.8 |
 | Base non relationnelle | MongoDB (conteneur) | MongoDB Atlas | MongoDB Atlas |
-| Mails | Mailpit | Brevo | Brevo |
+| Mails | Mailpit | SMTP d'alwaysdata | SMTP d'alwaysdata |
 
 Les versions de PHP et de MariaDB sont identiques dans les trois environnements, et MongoDB utilise en local la même version majeure qu'Atlas : ce qui fonctionne sur mon poste fonctionne de la même façon en ligne. Seuls les services qui ne doivent pas toucher au réel changent en local, comme les mails, qui sont interceptés par Mailpit. La configuration de l'environnement local est détaillée dans `04-environnement.md`.
 
