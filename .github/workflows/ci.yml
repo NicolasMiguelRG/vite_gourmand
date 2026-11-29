@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+jobs:
+  verifications:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+
+      - name: Installer PHP 8.4 et ses extensions
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, mongodb-2.5.9, intl, zip
+          tools: composer:v2
+
+      - name: Vérifier composer.json
+        run: composer validate --strict --no-check-publish
+
+      - name: Installer les dépendances
+        run: composer install --no-interaction --no-progress
+
+      - name: Vérifier la syntaxe des fichiers YAML
+        run: php bin/console lint:yaml config --parse-tags
+
+      - name: Vérifier la syntaxe des templates twig
+        run: php bin/console lint:twig templates
+
+      - name: Vérifier la configuration des services
+        run: php bin/console lint:container
+
+      - name: Vérifier que le SCSS compile
+        run: php bin/console sass:build  
+      
