@@ -1,0 +1,11 @@
+{% extends "base.html.twig" %} 
+
+{% block title %}Erreur - Vite & Gourmand{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1>Une erreur s'est produite !</h1>
+    <p>Nous sommes désolés, un problème est survenu de notre côté. Il a été enregistré pour être corrigé. Vous pouvez réessayer dans quelques instants.</p>
+    <a href="{{ path('app_accueil') }}" class="btn btn-primary">Revenir à l'accueil</a>
+</div>
+{% endblock %}
