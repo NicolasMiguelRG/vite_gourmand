@@ -1,0 +1,38 @@
+name: Déploiement
+
+on:
+  push:
+    branches: [dev, main]
+
+concurrency:
+  group: deploiement-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    runs-on: ubuntu-latest
+    env:
+      DOSSIER: ${{ github.ref_name == 'main' && 'prod' || 'preprod' }}
+
+    steps:
+      - name: Préparer la clé SSH et l'empreinte du serveur
+        env:
+          CLE: ${{ secrets.SSH_CLE_DEPLOIEMENT }}
+          HOTES: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$CLE" > ~/.ssh/deploiement
+          printf '%s\n' "$HOTES" > ~/.ssh/known_hosts
+
+      - name: Déployer sur alwaysdata
+        run: |
+          ssh -i ~/.ssh/deploiement -o IdentitiesOnly=yes devnicolas@ssh-devnicolas.alwaysdata.net bash -s -- "$DOSSIER" <<'FIN'
+          set -euo pipefail
+          cd ~/vite_gourmand/"$1"
+          git pull --ff-only
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+          php bin/console sass:build
+          php bin/console asset-map:compile
+          php bin/console cache:clear
+          FIN
