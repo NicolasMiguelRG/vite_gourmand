@@ -87,7 +87,7 @@ Les services sont décrits dans `compose.yaml`, à la racine du dépôt :
 | `php` | construite depuis `docker/php/Dockerfile` (PHP 8.4 + Apache) | Exécute Symfony | http://localhost:8080 | PHP 8.4 sur alwaysdata |
 | `database` | `mariadb:11.8` | Base de données relationnelle | `127.0.0.1:3306` | MariaDB 11.8 sur alwaysdata |
 | `mongodb` | `mongo:8.0` | Base de données non relationnelle | `127.0.0.1:27017` | MongoDB 8.0 sur Atlas |
-| `mailer` | `axllent/mailpit` | Reçoit les mails envoyés en local | http://localhost:8025 | Brevo |
+| `mailer` | `axllent/mailpit` | Reçoit les mails envoyés en local | http://localhost:8025 | SMTP d'alwaysdata |
 
 Les données des deux bases sont gardées dans des volumes (`db_data`, `mongo_data`) : elles ne sont pas perdues quand un conteneur est arrêté ou recréé.
 
