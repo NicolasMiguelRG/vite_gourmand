@@ -200,17 +200,28 @@ docker compose exec database mariadb -u app -papp_local vite_gourmand -e "SELECT
 
 Les mots de passe des comptes de démonstration ne sont jamais écrits en clair dans le fichier : il ne contient que leur empreinte, calculée par Symfony (`php bin/console security:hash-password`). Les adresses mail utilisent le domaine `example.com`, réservé aux exemples : aucun mail ne peut partir vers une vraie personne. Les comptes et leurs mots de passe sont présentés dans le [README](../README.md).
 
+#### Remplir la base MongoDB
+
+La base MongoDB est vide après l'installation : elle ne contient qu'une copie des commandes, destinée aux statistiques de l'administrateur (voir [l'alimentation de la base non relationnelle](05-conception.md#alimentation)). La remplir à partir des commandes de démonstration :
+
+```bash
+docker compose exec -u www-data php php bin/console app:nosql:resynchroniser
+```
+
+Résultat attendu : « 8 commandes recopiées vers la base NoSQL. »
+
 #### Repartir d'une base vide
 
-Les deux fichiers sont prévus pour une base vide. Relancés sur une base déjà remplie, ils s'arrêtent à la première table qui existe déjà ou à la première donnée en double. Pour reconstruire la base, par exemple après avoir modifié un fichier SQL ou pour retrouver les données de démonstration d'origine, supprimer la base, la recréer vide, puis relancer les deux fichiers :
+Les deux fichiers sont prévus pour une base vide. Relancés sur une base déjà remplie, ils s'arrêtent à la première table qui existe déjà ou à la première donnée en double. Pour reconstruire la base, par exemple après avoir modifié un fichier SQL ou pour retrouver les données de démonstration d'origine, supprimer la base, la recréer vide, puis relancer les deux fichiers et la resynchronisation :
 
 ```bash
 docker compose exec -T database mariadb -u app -papp_local -e "DROP DATABASE vite_gourmand; CREATE DATABASE vite_gourmand;"
 docker compose exec -T database mariadb -u app -papp_local vite_gourmand < sql/01-creation.sql
 docker compose exec -T database mariadb -u app -papp_local vite_gourmand < sql/02-insertion.sql
+docker compose exec -u www-data php php bin/console app:nosql:resynchroniser
 ```
 
-Cette opération efface toutes les données de la base relationnelle locale. Elle ne touche ni la base MongoDB ni le compte MariaDB `app`, qui appartient au serveur et est défini dans `compose.yaml`. Elle ne s'utilise qu'en local.
+Cette opération efface toutes les données de la base relationnelle locale. Elle ne touche pas le compte MariaDB `app`, qui appartient au serveur et est défini dans `compose.yaml`. La dernière commande remet la base MongoDB en accord avec les nouvelles données. Elle ne s'utilise qu'en local.
 
 ### 6. Vérifier l'installation
 
