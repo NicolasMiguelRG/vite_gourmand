@@ -1,0 +1,63 @@
+monolog:
+    channels: # To see all channels, run bin/console debug:autowiring logger
+        - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+
+when@dev:
+    monolog:
+        handlers:
+            main:
+                type: stream
+                path: "%kernel.logs_dir%/%kernel.environment%.log"
+                level: debug
+                channels: ["!event"]
+            console:
+                type: console
+                process_psr_3_messages: false
+                channels: ["!event", "!doctrine", "!console"]
+
+when@test:
+    monolog:
+        handlers:
+            main:
+                type: fingers_crossed
+                action_level: error
+                handler: nested
+                excluded_http_codes: [404, 405]
+                channels: ["!event"]
+            nested:
+                type: stream
+                path: "%kernel.logs_dir%/%kernel.environment%.log"
+                level: debug
+
+when@prod:
+    monolog:
+        handlers:
+            main:
+                type: fingers_crossed
+                action_level: error
+                handler: nested
+                excluded_http_codes: [404, 405]
+                channels: ["!deprecation"]
+                buffer_size: 50 # How many messages should be saved? Prevent memory leaks.
+            # Journal d'erreurs : écrit dans var/log/, en dehors de public/, donc inaccessible depuis le site.
+            # Contient chaque erreur et les événements qui l'ont précédée (transmis par main).
+            # Rotation : un fichier par jour, les 30 plus récents sont gardés, les plus anciens sont supprimés.
+            nested:
+                type: rotating_file
+                max_files: 30
+                path: "%kernel.logs_dir%/%kernel.environment%.log"
+                level: debug
+                formatter: monolog.formatter.json
+            console:
+                type: console
+                process_psr_3_messages: false
+                channels: ["!event", "!doctrine"]
+                # Journal des dépréciations : écrit dans var/log/, en dehors de public/, donc inaccessible depuis le site.
+                # Contient les avertissements sur le code qui disparaîtra dans une prochaine version (canal deprecation, sans passer par main).
+                # Rotation : un fichier par jour, les 30 plus récents sont gardés, les plus anciens sont supprimés.
+            deprecation:
+                type: rotating_file
+                max_files: 30
+                channels: [deprecation]
+                path: "%kernel.logs_dir%/%kernel.environment%.deprecations.log"
+                formatter: monolog.formatter.json

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Vite & Gourmand{% endblock %}</title>
+        <link rel="icon" href="{{ asset('images/favicon.svg') }}" type="image/svg+xml">
+
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('styles/app.scss') }}">
+        {% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}   
+    </head>
+
+    <body class="d-flex flex-column min-vh-100">
+                <a class="visually-hidden-focusable btn btn-primary position-absolute top-0 start-0 m-2 z-3" href="#contenu">Aller au contenu</a>
+        <header>
+            {% include "partials/_navigation.html.twig" %}
+        </header>
+
+        <main id="contenu" class="flex-grow-1">
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="pied-de-page">
+            {% include 'partials/_pied_de_page.html.twig' %}
+        </footer>
+    </body>
+</html>
