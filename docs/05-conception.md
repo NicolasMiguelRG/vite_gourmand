@@ -550,9 +550,9 @@ Exemple de document :
   "menu_titre": "Menu de Noël",
   "date_prestation": "2026-12-24",
   "statut": "accepté",
-  "prix_menu": 675.00,
-  "montant_reduction": 67.50,
-  "prix_livraison": 0.00
+  "prix_menu": { "$numberDecimal": "675.00" },
+  "montant_reduction": { "$numberDecimal": "67.50" },
+  "prix_livraison": { "$numberDecimal": "0.00" }
 }
 ```
 
@@ -565,3 +565,23 @@ Le document est créé à la validation d'une commande, puis mis à jour à chaq
 - **Copie volontaire** : le statut actuel et le titre du menu sont recopiés, alors que le modèle relationnel ne les stocke pas en double. Ce n'est pas une redondance du modèle : la base relationnelle reste la seule source de vérité, et la base non relationnelle n'en est qu'une copie destinée à la lecture, mise à jour par l'application.
 - **Minimisation des données (RGPD)** : aucune donnée personnelle n'est copiée. Le document ne contient ni le nom du client, ni son adresse, ni ses coordonnées : les statistiques n'en ont pas besoin.
 - **Date de prestation** : le filtre par période porte sur la date de la prestation, car un chiffre d'affaires est réalisé lorsque la prestation est livrée (RG-40) ; la même date est utilisée pour les deux statistiques, pour qu'elles restent comparables (interprétation).
+
+### Alimentation
+
+L'alimentation de la base non relationnelle repose sur deux éléments du code : un service, appelé à chaque changement d'une commande, et une commande console de resynchronisation.
+
+**Le service `SynchronisationNoSql`** (`src/Service/SynchronisationNoSql.php`) recopie une commande à partir de son identifiant :
+
+1. Il lit la commande dans la base relationnelle, avec deux requêtes SQL préparées : la commande et le titre de son menu (jointure sur la clé étrangère `menu_id`), puis son statut le plus récent dans l'historique des statuts.
+2. Il construit le document décrit plus haut.
+3. Il l'écrit dans la collection `commandes`, en remplaçant le document qui porte le même `commande_id`, ou en le créant s'il n'existe pas encore (`replaceOne` avec l'option `upsert`). La même instruction sert donc à la création et à la mise à jour, et une commande n'a jamais deux documents.
+
+Les stories du J4 appellent ce service après chaque enregistrement dans la base relationnelle : validation d'une commande, changement de statut, modification et annulation.
+
+| Choix | Raison |
+|---|---|
+| Lecture en SQL avec Doctrine DBAL, sans entités | La synchronisation est une lecture en masse de quelques colonnes : une requête SQL suffit et évite de créer un objet PHP par commande, menu et statut. Les requêtes sont préparées : l'identifiant est transmis séparément du texte de la requête, ce qui empêche l'injection SQL. |
+| Prix enregistrés au format `Decimal128` | Le type décimal exact de MongoDB, équivalent du `DECIMAL(10,2)` de la base relationnelle. Un nombre à virgule flottante donnerait une valeur approchée, à éviter pour un montant d'argent. MariaDB transmet ces colonnes sous forme de texte : sans conversion, MongoDB ne pourrait pas les additionner. |
+| Échec enregistré sans bloquer | Si la commande est introuvable ou si l'écriture échoue (base injoignable, par exemple), l'erreur est enregistrée dans le journal des erreurs, avec l'identifiant de la commande et la cause technique, sans aucune donnée personnelle. L'application continue : la commande reste valide dans la base relationnelle, qui est la source de vérité. Le service indique s'il a réussi, pour que l'appelant puisse en tenir compte. |
+
+**La commande de resynchronisation** (`php bin/console app:nosql:resynchroniser`) recopie toutes les commandes de la base relationnelle vers la base non relationnelle, en appelant le service pour chacune. Elle sert à remplir la base non relationnelle après l'installation, et à la réparer après une panne : les documents manquants ou dépassés sont recréés à partir de la source de vérité. Elle peut être relancée autant de fois que nécessaire sans créer de doublon. À la fin, elle affiche le nombre de commandes recopiées ; si au moins une copie a échoué, elle affiche une erreur, renvoie au journal des erreurs et se termine en échec.
