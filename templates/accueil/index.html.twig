@@ -3,8 +3,47 @@
 {% block title %}Accueil - Vite & Gourmand{% endblock %}
 
 {% block body %}
-<div class="container">
-    <h1>Bonjour</h1>
-    <p>Cette page est un test</p>
-</div>
+<section class="hero" aria-labelledby="titre-hero">
+    <div class="container-lg">
+        <h1 id="titre-hero">La gourmandise se partage</h1>
+        <p>Traiteur à Bordeaux depuis 25 ans</p>
+        <a href="#" class="btn btn-primary">Découvrir nos menus</a>
+    </div>
+</section>
+
+<section class="presentation-entreprise section-accueil" aria-labelledby="titre-presentation-entreprise">
+    <div class="container-lg">
+        <h2 id="titre-presentation-entreprise">Notre histoire</h2>
+        <p>Depuis 25 ans, Julie et José préparent à Bordeaux des repas pour tous vos événements, du repas de Noël au déjeuner de Pâques. Leurs menus évoluent sans cesse, pour vous proposer toujours de nouvelles idées à partager.</p>
+    </div>
+</section>
+
+<section class="notre-equipe section-accueil" aria-labelledby="titre-notre-equipe">
+    <div class="container-lg">
+        <div class="row align-items-center">
+            <div class="col-lg-4">
+                <h2 id="titre-notre-equipe">Notre équipe</h2>
+                <p>Vite & Gourmand, c'est une équipe de deux personnes : Julie et José.</p>
+            </div>
+            <div class="col-lg-8">
+                <div class="row gy-4">
+                    <div class="col-lg-6">
+                        <div class="fiche-equipe">
+                            <img src="{{ asset('images/equipe-julie.jpg') }}" alt="Julie en chemise blanche et tablier marron" width="96" height="96">
+                            <h3>Julie</h3>
+                            <p>Logistique et livraison</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="fiche-equipe">
+                            <img src="{{ asset('images/equipe-jose.jpg') }}" alt="José, souriant, avec des lunettes et une barbe poivre et sel, en chemise blanche" width="96" height="96">
+                            <h3>José</h3>
+                            <p>Cuisine</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

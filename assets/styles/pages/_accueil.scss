@@ -1,0 +1,47 @@
+// Hero : photo assombrie par un voile brun à 70% (texte blanc lisible), espace plus grand sur ordinateur.
+.hero {
+    background-image: 
+        linear-gradient(rgba($neutre-texte, 0.7), rgba($neutre-texte, 0.7)),
+        url(../images/hero-accueil.jpg);
+    background-size: cover;
+    background-position: center;
+    color: $neutre-blanc;
+    padding-block: 1.5rem;
+    @include media-breakpoint-up(lg) {
+        padding-block: 6rem;
+    }
+}
+
+// section-accueil : gabarit d'espace commun des sections d'accueil
+.section-accueil {
+    padding-block: 2rem;
+    @include media-breakpoint-up(lg) {
+        padding-block: 4rem;
+    }
+}
+
+// Notre histoire : lignes du texte limitées à 43 rem pour rester lisibles (maquette)
+.presentation-entreprise p {
+    max-width: 43rem;
+}
+
+// Notre équipe, fiches : fond clair, coins arrondis, contenu centré (maquette)
+.fiche-equipe {
+    background-color: $neutre-surface;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+// Notre équipe, photos : rondes, sans déformation du visage
+.fiche-equipe img {
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+// Notre équipe, rôle : couleur du texte secondaire 
+.fiche-equipe p {
+    color: $neutre-texte-secondaire;
+    margin-bottom: 0;
+}
