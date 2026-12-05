@@ -101,7 +101,7 @@ vite_gourmand/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/    ← modèle de carte « user story »
 │   └── workflows/         ← pipelines GitHub Actions : ci.yml (vérifications), deploiement.yml (mise en ligne)
-├── assets/                ← fichiers servis au navigateur : JavaScript, styles Sass, polices, logo et favicon
+├── assets/                ← fichiers servis au navigateur : JavaScript, styles Sass (app.scss + pages/ : un fichier par page), polices, images
 ├── bin/                   ← exécutables : console de Symfony, PHPUnit
 ├── config/                ← configuration de Symfony et de ses bundles (base de données, sécurité, mails, routes)
 ├── docker/
@@ -117,7 +117,7 @@ vite_gourmand/
 │   ├── Entity/            ← entités Doctrine (tables de la base)
 │   ├── Repository/        ← requêtes vers la base
 │   └── Service/           ← logique métier réutilisable (ex. synchronisation NoSQL)
-├── templates/             ← vues Twig : base.html.twig, partials/ (navigation, pied de page), pages d'erreur
+├── templates/             ← vues Twig : base.html.twig, partials/ (navigation, pied de page), un dossier par page (ex. accueil/), pages d'erreur
 ├── tests/                 ← tests automatisés
 ├── translations/          ← traductions
 ├── compose.yaml           ← conteneurs Docker : PHP + Apache, MariaDB, MongoDB, Mailpit

@@ -267,6 +267,13 @@ h3, .h3 { line-height: 1.3; }
     }
 }
 
+// Navigation : liens soulignés au survol de la souris (même trait que la page en cours)
+.navbar.navigation .nav-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+}
+
 // Pied de page : fond chocolat et textes crème (mockups)
 .pied-de-page {
     background-color: $marque-chocolat;
