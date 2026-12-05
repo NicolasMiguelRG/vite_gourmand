@@ -10,7 +10,7 @@ Le projet fonctionne dans trois environnements, avec les mêmes versions partout
 | Préproduction | alwaysdata | `dev` | Vérifier en conditions réelles ce qui a été fusionné, avant la production |
 | Production | alwaysdata | `main` | Le site utilisé par les clients |
 
-Le choix d'alwaysdata est justifié dans [03-choix-techniques.md](03-choix-techniques.md). Cette partie décrit comment l'hébergement est configuré. Aucun mot de passe n'y figure : ils sont rangés dans mon gestionnaire de mots de passe et, sur le serveur, ils seront écrits dans le fichier `.env.local` de chaque site, au moment du déploiement.
+Le choix d'alwaysdata est justifié dans [03-choix-techniques.md](03-choix-techniques.md). Cette partie décrit comment l'hébergement est configuré. Aucun mot de passe n'y figure : ils sont rangés dans mon gestionnaire de mots de passe et, sur le serveur, ils sont écrits dans le fichier `.env.local` de chaque site (voir « Étapes »).
 
 ## Hébergement alwaysdata
 
@@ -81,7 +81,7 @@ mysql -h mysql-devnicolas.alwaysdata.net -u devnicolas_preprod -p devnicolas_vg_
 mysql -h mysql-devnicolas.alwaysdata.net -u devnicolas_preprod -p devnicolas_vg_prod -e "SELECT VERSION();"
 ```
 
-Les mots de passe font 32 caractères aléatoires, uniquement des lettres et des chiffres. Ils seront écrits dans l'adresse de connexion `DATABASE_URL`, où des caractères comme `@`, `:`, `/` ou `#` ont un sens et casseraient la connexion.
+Les mots de passe font 32 caractères aléatoires, uniquement des lettres et des chiffres. Ils sont écrits dans l'adresse de connexion `DATABASE_URL`, où des caractères comme `@`, `:`, `/` ou `#` ont un sens et casseraient la connexion.
 
 Deux options de sécurité des utilisateurs ne sont pas activées :
 
@@ -126,6 +126,12 @@ La protection est déclarée dans le champ **Directives supplémentaires du virt
 
 Vérification avec `curl` : sans le bon mot de passe, le serveur répond `401` ; avec le bon mot de passe, il répond `200` avec l'en-tête `x-robots-tag: noindex, nofollow`.
 
+Pour changer ce mot de passe, la même commande est lancée **sans l'option `-c`**, qui recréerait le fichier en effaçant son contenu :
+
+```bash
+htpasswd -B ~/protection/vg-preprod.htpasswd preprod
+```
+
 La production n'est pas protégée : c'est le site destiné aux clients, et le lien demandé pour l'évaluation.
 
 ### Accès SSH
@@ -136,7 +142,7 @@ L'accès SSH au compte fonctionne :
 ssh devnicolas@ssh-devnicolas.alwaysdata.net
 ```
 
-Il a servi à compiler l'extension `mongodb` et à vérifier les bases et les sites. Le déploiement continu l'utilisera avec une clé SSH dédiée, rangée dans les secrets de GitHub. Le serveur SSH interdit de laisser des programmes tourner en arrière-plan : pour des tâches régulières, alwaysdata propose ses tâches planifiées.
+Il a servi à compiler l'extension `mongodb`, à vérifier les bases et les sites, et à installer chaque site (voir « Étapes »). Le déploiement continu l'utilise avec une clé SSH dédiée, rangée dans les secrets de GitHub (voir « CI/CD »). Le serveur SSH interdit de laisser des programmes tourner en arrière-plan : pour des tâches régulières, alwaysdata propose ses tâches planifiées.
 
 ## Services externes
 
@@ -210,4 +216,200 @@ Ce choix a changé le service d'envoi des mails. J'avais prévu **Brevo**, mais 
 
 ## Étapes
 
+Chaque site est installé **une seule fois, à la main**, en SSH. Ensuite, chaque mise à jour passe par la pipeline de déploiement (voir « CI/CD »). Les commandes ci-dessous sont celles de la préproduction ; pour la production, il suffit de remplacer `preprod` par `prod` et la branche `dev` par `main`.
+
+### 1. Récupérer le code
+
+```bash
+git clone -b dev https://github.com/NicolasMiguelRG/vite_gourmand.git ~/vite_gourmand/preprod
+```
+
+Le dépôt est public : le serveur le récupère en HTTPS, sans aucun identifiant. Le dossier de destination ne doit pas exister ou doit être vide, sinon `git clone` refuse de l'utiliser.
+
+### 2. Créer le fichier `.env.local`
+
+Ce fichier contient la configuration propre à chaque site, dont les mots de passe. Il n'est jamais dans le dépôt (il est ignoré par Git) et la pipeline n'y touche pas. Je le crée après la commande `umask 077`, pour que seul mon compte puisse le lire (droits `-rw-------`).
+
+| Variable | Rôle | Préproduction / production |
+|---|---|---|
+| `APP_ENV` | Mode de Symfony | `prod` sur les deux sites : erreurs cachées aux visiteurs, cache optimisé |
+| `APP_SECRET` | Clé utilisée par Symfony pour signer certaines données (jetons, liens) | Une clé différente par site, générée par `php -r 'echo bin2hex(random_bytes(16));'` |
+| `DEFAULT_URI` | Adresse du site, pour les liens créés hors d'une page (mails, commandes de la console) | `https://devnicolas.alwaysdata.net/vg-preprod` / `…/vg-prod` |
+| `DATABASE_URL` | Connexion à MariaDB | Utilisateur et base de l'environnement (voir « Bases de données ») |
+| `MONGODB_URL` et `MONGODB_DB` | Connexion à MongoDB Atlas | Voir « MongoDB Atlas » |
+| `MAILER_DSN` | Serveur d'envoi des mails | Voir « Envoi des mails » |
+
+L'adresse de connexion à MariaDB a cette forme :
+
+```bash
+DATABASE_URL="mysql://devnicolas_preprod:<mot de passe>@mysql-devnicolas.alwaysdata.net:3306/devnicolas_vg_preprod?serverVersion=11.8.9-MariaDB&charset=utf8mb4"
+```
+
+Les secrets ne sont pas seulement dans `APP_SECRET` : les mots de passe sont aussi écrits **dans les adresses**, entre `:` et `@`. Pour relire le fichier sans afficher aucun secret, je masque les deux :
+
+```bash
+sed -E -e 's/:[^:@\/]+@/:***@/' -e 's/^(APP_SECRET=).*/\1***/' .env.local
+```
+
+### 3. Installer les dépendances et construire les fichiers du site
+
+```bash
+cd ~/vite_gourmand/preprod
+composer install --no-dev --optimize-autoloader
+php bin/console sass:build
+php bin/console asset-map:compile
+```
+
+- `composer install --no-dev` installe uniquement les bibliothèques utiles au site, sans les outils de développement ; `--optimize-autoloader` accélère le chargement des classes. Comme `.env.local` indique `APP_ENV=prod`, les scripts lancés à la fin (vidage du cache, installation des fichiers JavaScript) s'exécutent en mode production.
+- `sass:build` compile les fichiers SCSS de la charte en CSS.
+- `asset-map:compile` copie les fichiers CSS, JavaScript et images dans `public/assets/`, avec une empreinte dans leur nom : quand un fichier change, son nom change, et les navigateurs ne gardent pas l'ancienne version en cache.
+
+### 4. Créer les tables et insérer les données
+
+```bash
+mysql --default-character-set=utf8mb4 -h mysql-devnicolas.alwaysdata.net -u devnicolas_preprod -p devnicolas_vg_preprod < sql/01-creation.sql
+mysql --default-character-set=utf8mb4 -h mysql-devnicolas.alwaysdata.net -u devnicolas_preprod -p devnicolas_vg_preprod < sql/02-insertion.sql
+```
+
+L'option `--default-character-set=utf8mb4` est indispensable : sans elle, le client `mysql` peut lire le fichier dans un autre encodage, et les accents sont abîmés en base. Résultat vérifié : 21 tables créées, et les données lues avec leurs accents (7 menus).
+
+La pipeline ne modifie jamais la base. Si la structure des tables change, la modification est appliquée à la main, sur chaque base.
+
+### 5. Remplir la base MongoDB
+
+```bash
+php bin/console app:nosql:resynchroniser
+```
+
+La base d'Atlas est vide au départ. Cette commande recopie dans MongoDB les commandes enregistrées dans MariaDB (voir `05-conception.md`) : `[OK] 8 commandes recopiées`, le nombre de commandes d'exemple. Elle prouve aussi que Symfony se connecte à Atlas depuis le serveur. Elle est à relancer après chaque réinitialisation des données.
+
+### 6. Vérifier le site
+
+- la page d'accueil s'affiche avec la charte (CSS, polices, logo) et les horaires lus en base ;
+- une adresse inexistante (`/vg-preprod/page-inexistante`) affiche la page 404 personnalisée, sans aucune trace technique de Symfony : le mode production est bien actif ;
+- le bouton « Revenir à l'accueil » mène à `…/vg-preprod/` : Symfony crée ses liens en tenant compte du chemin du site.
+
+### Données de la production
+
+La production contient le même jeu de démonstration que la préproduction, pour que le site soit utilisable dès l'évaluation. Mais les mots de passe des comptes de démonstration sont publics (ils sont dans le dépôt). En production, les 5 comptes ont donc **de nouvelles adresses et de nouveaux mots de passe** :
+
+- les adresses utilisent une boîte Gmail créée pour le projet, avec un `+` suivi du prénom (`vitegourmand.demo+jose@gmail.com`, `+julie`…) : tous les mails arrivent dans la même boîte, ce qui permet de tester l'envoi réel. Les adresses en `example.com` du jeu de données ne reçoivent jamais de mail ;
+- chaque mot de passe est généré par mon gestionnaire de mots de passe, et son empreinte est calculée par Symfony :
+
+```bash
+php bin/console security:hash-password
+```
+
+Les `UPDATE` sont tapés dans la session MariaDB, et non dans une commande du terminal : les empreintes contiennent des `$`, que le terminal remplacerait. Vérification : les 5 empreintes sont différentes et aucune empreinte publique du jeu de données ne reste dans la base de production.
+
+La base de production a été remplie **avant** la première mise en production, pour que le site ne s'ouvre jamais sur une base vide. Si elle est réinitialisée un jour, il faut refaire ce remplacement, car `02-insertion.sql` contient les mots de passe publics. Un script dédié serait une amélioration.
+
+### Consulter les journaux
+
+En production, Symfony écrit ses erreurs dans le dossier `var/log/` de chaque site, en dehors de `public/` : ils ne sont pas accessibles depuis le navigateur. Il crée un fichier par jour (`prod-AAAA-MM-JJ.log`, au format JSON) et garde les 30 derniers (réglage de `config/packages/monolog.yaml`).
+
+```bash
+cd ~/vite_gourmand/prod
+ls var/log/
+tail -n 20 var/log/prod-$(date +%F).log
+```
+
+Le dossier `var/log/` n'existe pas tant qu'aucune erreur n'a été enregistrée : Symfony le crée à la première écriture. Je l'ai vérifié le 5 décembre 2026 en préproduction, en appelant une commande qui n'existe pas (`php bin/console commande-qui-nexiste-pas`). Symfony a créé `var/log/prod-2026-12-05.log`, avec l'erreur au niveau `CRITICAL`, puis j'ai supprimé ce fichier de test. Le site peut lui aussi écrire dans ce dossier : il tourne sous le même utilisateur que mon accès SSH (`devnicolas`), seul autorisé à lire le dossier `var/`, où il lit déjà son cache.
+
+Les erreurs qui surviennent avant le démarrage de Symfony (par exemple une erreur de configuration de PHP) ne sont pas dans ce journal : l'interface d'alwaysdata en affiche un extrait dans la page **Logs** du site.
+
 ## CI/CD
+
+### Cycle d'une modification
+
+1. Je crée une branche depuis `dev` et j'ouvre une pull request vers `dev` : la **CI** vérifie le code proposé.
+2. Je fusionne la pull request : le **déploiement** met à jour la préproduction.
+3. Je vérifie la préproduction.
+4. Pour une mise en production, j'ouvre une pull request de `dev` vers `main` : la CI vérifie à nouveau. Je la fusionne : le déploiement met à jour la production, puis une **release** est créée.
+
+L'automatisation vérifie et déploie, mais elle ne crée ni ne fusionne aucune pull request : c'est moi qui décide de chaque étape.
+
+La CI et le déploiement sont dans deux fichiers séparés, car ils interviennent à deux moments différents : la CI vérifie le code **proposé** (dans une pull request), le déploiement met en ligne le code **accepté** (après la fusion). Seul le déploiement a accès à la clé du serveur : une pull request, même ouverte par quelqu'un d'autre, ne peut rien faire sur le serveur.
+
+### Vérification des pull requests (`.github/workflows/ci.yml`)
+
+Déclenchée à chaque pull request vers `dev` ou `main`, sur une machine Ubuntu fournie par GitHub :
+
+| Étape | Rôle |
+|---|---|
+| `actions/checkout` | Récupérer le code de la pull request |
+| `shivammathur/setup-php` | Installer PHP 8.4 avec les mêmes extensions qu'en local (`pdo_mysql`, `mongodb` 2.5.9, `intl`, `zip`) et Composer |
+| `composer validate --strict --no-check-publish` | Vérifier `composer.json` (l'option `--no-check-publish` ignore les champs utiles seulement pour publier une bibliothèque) |
+| `composer install` | Installer les dépendances, outils de développement compris |
+| `lint:yaml config --parse-tags` | Vérifier la syntaxe des fichiers de configuration |
+| `lint:twig templates` | Vérifier la syntaxe des templates Twig |
+| `lint:container` | Vérifier que la configuration des services est cohérente |
+| `sass:build` | Vérifier que le SCSS compile |
+
+Si une étape échoue, la vérification est rouge et la pull request vers `main` ne peut pas être fusionnée (voir « Protection de `main` »).
+
+La CI ne lance pas encore de tests automatisés : le projet ne contient aucun test, et PHPUnit est réglé pour échouer quand il n'en trouve pas (`failOnWarning="true"`). L'étape `php bin/phpunit` sera ajoutée avec le premier test.
+
+### Déploiement (`.github/workflows/deploiement.yml`)
+
+Déclenché à chaque `push` sur `dev` ou `main`, c'est-à-dire à chaque fusion d'une pull request.
+
+- **Choix du site** : `DOSSIER: ${{ github.ref_name == 'main' && 'prod' || 'preprod' }}`. Une fusion dans `main` déploie la production, une fusion dans `dev` la préproduction.
+- **Un déploiement à la fois** : `concurrency` avec `cancel-in-progress: false`. Deux fusions rapprochées sur la même branche attendent leur tour ; un déploiement en cours n'est jamais interrompu au milieu.
+- **Étape 1, préparer la connexion SSH** : la clé privée et l'empreinte du serveur sont lues dans les secrets de GitHub et passées par `env:`, jamais écrites directement dans les commandes. Elles sont enregistrées dans `~/.ssh/` après `umask 077`.
+- **Étape 2, déployer** : la pipeline se connecte au serveur et lui envoie un script, que **le serveur exécute lui-même** :
+
+```bash
+set -euo pipefail
+cd ~/vite_gourmand/"$1"
+git pull --ff-only
+composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+php bin/console sass:build
+php bin/console asset-map:compile
+php bin/console cache:clear
+```
+
+- `set -euo pipefail` arrête le script à la première erreur : la pipeline devient rouge au lieu de continuer sur un site à moitié mis à jour ;
+- `git pull --ff-only` refuse de mélanger les modifications si le dossier du serveur a été modifié à la main : il échoue au lieu de créer une fusion sur le serveur ;
+- les commandes suivantes sont celles de l'installation (étape 3), puis le cache est vidé pour prendre en compte le nouveau code.
+
+Durée constatée : 35 secondes pour la préproduction, un peu plus d'une minute pour la production.
+
+**Pourquoi le serveur construit lui-même le site** : c'est la solution la plus simple à écrire et à expliquer, et elle reprend exactement les commandes de l'installation manuelle. L'autre solution, construire le site sur la machine de GitHub puis copier le résultat sur le serveur (`rsync`), éviterait d'installer Composer et Dart Sass sur le serveur ; c'est une évolution possible.
+
+### Secrets
+
+| Secret GitHub | Contenu |
+|---|---|
+| `SSH_CLE_DEPLOIEMENT` | Clé SSH privée, dédiée au déploiement |
+| `SSH_KNOWN_HOSTS` | Empreinte du serveur SSH d'alwaysdata |
+
+La clé (`ed25519`) a été créée uniquement pour la pipeline. Elle n'a pas de phrase de passe, puisque personne ne peut la taper pendant le déploiement : c'est pour cela qu'elle ne sert à rien d'autre. Sa partie publique a été ajoutée au serveur avec `ssh-copy-id`. Si elle était exposée, il suffirait de retirer sa ligne du fichier `~/.ssh/authorized_keys` du serveur, sans changer le mot de passe du compte.
+
+L'empreinte du serveur permet à la pipeline de vérifier qu'elle parle bien au serveur d'alwaysdata, et non à un imposteur. Je ne l'ai pas désactivée : j'ai vérifié que l'empreinte lue par `ssh-keyscan` était identique à celle enregistrée sur mon poste (`SHA256:TvrGYSwNIKR1WW/1hYH7967mIz5FP1K51XW8OgNO6JU`).
+
+### Protection de `main`
+
+La branche `main` est protégée par une règle du dépôt (ruleset) : pas de suppression, pas de réécriture de l'historique, passage obligatoire par une pull request, et **la vérification `verifications` de la CI doit être verte** avant la fusion. Le code de la production a donc toujours été vérifié.
+
+Les pull requests sont fusionnées par un commit de fusion (merge commit), le seul mode autorisé dans le dépôt : une fusion « squash » ou « rebase » de `dev` dans `main` créerait des commits différents dans les deux branches, qui ne se suivraient plus.
+
+### Release à chaque mise en production
+
+Après le déploiement de la production, le job `release` crée une release GitHub :
+
+- il ne s'exécute que sur `main` (`if`) et seulement si le déploiement a réussi (`needs: deployer`) ;
+- c'est le seul job qui a le droit d'écrire dans le dépôt (`permissions: contents: write`) ;
+- il récupère tout l'historique (`fetch-depth: 0`) pour connaître les étiquettes existantes, prend la plus récente (`v0.*`, triée comme des numéros de version : `v0.10` vient après `v0.9`) et crée la suivante ;
+- `gh release create … --generate-notes` rédige la release à partir des pull requests fusionnées depuis la précédente.
+
+La première mise en production, le 29 novembre 2026, a créé la release **v0.1** (socle du projet, jalons J0 à J3).
+
+![Exécution du fichier deploiement.yml déclenchée par la fusion dans main (commit ec97b3f) : le job deployer réussit en 1 min 15 s, puis le job release, qui en dépend, réussit en 6 s ; statut Success, durée totale 1 min 26 s.](images/deploiement/pipeline-deploiement.png)
+
+### Évolutions possibles
+
+- ajouter les tests automatisés (PHPUnit) à la CI, avec une base MariaDB de test pour les tests fonctionnels ;
+- tester automatiquement le site après chaque déploiement (par exemple avec `curl`, en donnant à la pipeline les identifiants de la préproduction dans un secret) ;
+- demander une approbation manuelle avant le déploiement de la production (environnements GitHub) ;
+- construire le site sur GitHub et copier le résultat sur le serveur (`rsync`).
