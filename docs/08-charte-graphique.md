@@ -219,7 +219,7 @@ Le site doit être accessible conformément au RGAA. Pour les couleurs, le RGAA 
 
 Les contrastes ont d'abord été calculés avec la formule des WCAG, puis vérifiés avec l'extension Figma **A11y - Color Contrast Checker** et avec **WebAIM Contrast Checker**. En cas d'écart, WebAIM fait référence : Figma arrondit les valeurs.
 
-![Rapport de l'extension A11y - Color Contrast Checker sur la planche de composants : la liste des textes vérifiés et leur niveau, presque tous AAA ; trois liens « Voir » du tableau sont signalés au niveau AA seulement.](images/charte-graphique/contraste-rapport-a11y.png)
+![Rapport de l'extension A11y - Color Contrast Checker sur la planche de composants : 3 erreurs signalées, chacune avec un contraste de 5,8:1, niveau AA validé mais pas AAA.](images/charte-graphique/contraste-rapport-a11y.png)
 
 Tous les textes atteignent au moins le niveau AA, et la plupart le niveau AAA (7:1). Les trois signalements de l'extension concernent les liens « Voir » du tableau, à 5,8:1 : ils respectent le niveau AA, mais pas le AAA.
 
