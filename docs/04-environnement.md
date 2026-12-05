@@ -167,13 +167,23 @@ La première fois, la construction de l'image PHP prend quelques minutes. `docke
 
 L'image donne au compte `www-data` le numéro 1000, qui est celui du premier compte créé dans Ubuntu. Vérifier le sien avec `id -u` : s'il est différent, adapter la ligne `groupmod` / `usermod` du `Dockerfile`.
 
-### 4. Installer les bibliothèques PHP
+### 4. Installer les bibliothèques et compiler les styles
 
 ```bash
 docker compose exec -u www-data php composer install
 ```
 
 Les commandes PHP se lancent avec `-u www-data`, pour que les fichiers créés (`vendor/`, `var/`) appartiennent au même compte qu'Apache.
+
+Cette commande télécharge aussi les dépendances JavaScript déclarées dans `importmap.php` (Bootstrap, Stimulus, Turbo). Elle les range dans `assets/vendor/`, un dossier qui n'est pas versionné.
+
+Compiler ensuite les styles. Le fichier `assets/styles/app.scss` est écrit en Sass, que le navigateur ne sait pas lire : il doit être transformé en CSS.
+
+```bash
+docker compose exec -u www-data php php bin/console sass:build
+```
+
+Pendant le développement, `sass:build --watch` recompile les styles automatiquement à chaque modification.
 
 ### 5. Créer et remplir la base de données
 
@@ -227,7 +237,7 @@ Cette opération efface toutes les données de la base relationnelle locale. Ell
 
 | Vérification | Commande ou adresse | Résultat attendu |
 |---|---|---|
-| Site | http://localhost:8080 | Page d'accueil de Symfony 7.4 |
+| Site | http://localhost:8080 | Page d'accueil de Vite & Gourmand, aux couleurs de la charte (navigation, pied de page)
 | MariaDB | `docker compose exec -u www-data php php bin/console dbal:run-sql "SELECT VERSION()"` | `11.8.x-MariaDB` |
 | MongoDB | `docker compose exec -u www-data php php bin/console app:mongodb:ping` | « Connexion à MongoDB réussie. » |
 | Mails | `docker compose exec -u www-data php php bin/console mailer:test test@example.com` | Mail visible sur http://localhost:8025 |
