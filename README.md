@@ -92,6 +92,62 @@ Ces comptes sont créés par le fichier `sql/02-insertion.sql`. Ils existent **e
 
 Les adresses utilisent le domaine `example.com`, réservé aux exemples : aucun mail ne peut partir vers une vraie personne.
 
+## Structure du dépôt
+
+Cette section présente l'organisation du dépôt : le rôle des principaux dossiers du projet Symfony, l'emplacement des fichiers SQL, le rangement de la documentation et de ses images, ainsi que la convention de nommage des fichiers. Elle permet de savoir où trouver et où ranger chaque fichier.
+
+```
+vite_gourmand/
+├── .github/
+│   ├── ISSUE_TEMPLATE/    ← modèle de carte « user story »
+│   └── workflows/         ← pipelines GitHub Actions : ci.yml (vérifications), deploiement.yml (mise en ligne)
+├── assets/                ← fichiers servis au navigateur : JavaScript, styles Sass, polices, logo et favicon
+├── bin/                   ← exécutables : console de Symfony, PHPUnit
+├── config/                ← configuration de Symfony et de ses bundles (base de données, sécurité, mails, routes)
+├── docker/
+│   └── php/Dockerfile     ← image PHP 8.4 + Apache de l'environnement local
+├── docs/                  ← documentation du projet (détaillée plus bas)
+├── public/                ← racine web : seul dossier accessible depuis le navigateur (index.php)
+├── sql/
+│   ├── 01-creation.sql    ← création des tables (écrit à la main)
+│   └── 02-insertion.sql   ← données de démonstration
+├── src/
+│   ├── Command/           ← commandes console (ex. app:nosql:resynchroniser)
+│   ├── Controller/        ← contrôleurs : reçoivent la requête et renvoient la page
+│   ├── Entity/            ← entités Doctrine (tables de la base)
+│   ├── Repository/        ← requêtes vers la base
+│   └── Service/           ← logique métier réutilisable (ex. synchronisation NoSQL)
+├── templates/             ← vues Twig : base.html.twig, partials/ (navigation, pied de page), pages d'erreur
+├── tests/                 ← tests automatisés
+├── translations/          ← traductions
+├── compose.yaml           ← conteneurs Docker : PHP + Apache, MariaDB, MongoDB, Mailpit
+└── README.md
+```
+
+Les dossiers `vendor/` (bibliothèques PHP), `var/` (cache et journaux) et `assets/vendor/` (bibliothèques JavaScript) ne sont pas versionnés : ils sont créés à l'installation.
+
+### Documentation et images
+
+```
+docs/
+├── 01-gestion-projet.md … 09-manuel-utilisation.md   ← documents numérotés dans l'ordre de lecture
+├── recherches-anglophones.md
+├── veille-securite.md
+├── diagrammes/        ← sources des diagrammes : PlantUML (.puml) et Mocodo (.mcd)
+├── images/            ← un sous-dossier par document
+│   ├── charte-graphique/
+│   ├── conception/
+│   ├── deploiement/
+│   └── gestion-projet/
+└── pdf/               ← exports PDF (ex. charte graphique)
+```
+
+**Rangement des images** : chaque document a son propre sous-dossier dans `docs/images/`, qui porte le nom du document sans son numéro. Par exemple, une capture de `07-deploiement.md` va dans `docs/images/deploiement/`. On retrouve ainsi tout de suite le document qui utilise une image.
+
+**Diagrammes** : la source est rangée dans `docs/diagrammes/` et l'image exportée dans `docs/images/conception/`, sous le même nom (ex. `sequence-commander-menu.puml` → `sequence-commander-menu.png`).
+
+**Nommage des fichiers** : minuscules, mots séparés par des tirets, sans accent ni espace, pour éviter les problèmes d'adresse et de différence de casse entre Windows et Linux. Les maquettes commencent par `wireframe-` ou `mockup-`, puis indiquent la page, l'écran et, si besoin, l'état (ex. `mockup-commande-mobile-etape-2.png`).
+
 ## Documentation
 
 | Document | Contenu |

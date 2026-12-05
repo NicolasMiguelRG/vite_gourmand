@@ -113,7 +113,7 @@ Dans WSL, les droits des fichiers sont réellement appliqués, contrairement au 
 
 ## Installation en local
 
-Cette procédure installe le projet sur un poste Windows, de la même façon que sur le mien. Le [README](../README.md) en reprend les commandes essentielles.
+Cette procédure installe le projet sur un poste Windows, de la même façon que sur le mien. Le [README](../README.md) en reprend les commandes essentielles et décrit la [structure du dépôt](../README.md#structure-du-dépôt).
 
 ### Prérequis
 
