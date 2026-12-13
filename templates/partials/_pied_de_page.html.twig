@@ -4,20 +4,18 @@
         <div class="col-lg-4">                                          
             <h2 class="h3">Horaires</h2>
             <dl class="horaires">
-                <dt>Lundi</dt>
-                <dd>09:00 - 18:00</dd>
-                <dt>Mardi</dt>
-                <dd>09:00 - 18:00</dd>
-                <dt>Mercredi</dt>
-                <dd>09:00 - 18:00</dd>
-                <dt>Jeudi</dt>
-                <dd>09:00 - 18:00</dd>
-                <dt>Vendredi</dt>
-                <dd>09:00 - 18:00</dd>
-                <dt>Samedi</dt>
-                <dd>09:00 - 12:00 · 14:00 - 18:00</dd>
-                <dt>Dimanche</dt>
-                <dd>Fermé</dd>
+                {% for horaire in horaires() %}
+                    <dt>{{ horaire.jour|capitalize }}</dt>
+                    {% if horaire.ouverture1 is null %}
+                        <dd>Fermé</dd>
+                    {% else %}
+                        <dd>{{ horaire.ouverture1|date('H:i') }} - {{ horaire.fermeture1|date('H:i') }}
+                        {% if horaire.ouverture2 is not null %}
+                             · {{ horaire.ouverture2|date('H:i') }} - {{ horaire.fermeture2|date('H:i') }}
+                        {% endif %}
+                        </dd>
+                    {% endif %}
+                {% endfor %}         
             </dl>
         </div>                                                          
 
