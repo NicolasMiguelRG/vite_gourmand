@@ -116,7 +116,8 @@ vite_gourmand/
 │   ├── Controller/        ← contrôleurs : reçoivent la requête et renvoient la page
 │   ├── Entity/            ← entités Doctrine (tables de la base)
 │   ├── Repository/        ← requêtes vers la base
-│   └── Service/           ← logique métier réutilisable (ex. synchronisation NoSQL)
+│   ├── Service/           ← logique métier réutilisable (ex. synchronisation NoSQL)
+│   └── Twig/              ← fonctions ajoutées aux vues Twig (ex. horaires() pour le pied de page)
 ├── templates/             ← vues Twig : base.html.twig, partials/ (navigation, pied de page), un dossier par page (ex. accueil/), pages d'erreur
 ├── tests/                 ← tests automatisés
 ├── translations/          ← traductions
