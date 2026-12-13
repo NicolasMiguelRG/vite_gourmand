@@ -1,0 +1,111 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Mentions légales - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5">
+            <h1>Mentions légales</h1>
+            <p>Entreprise fictive : site réalisé dans le cadre d'un projet de formation.</p>
+        <div class="row gy-4">
+            <div class="col-lg-6">
+                <section class="bloc-legal" aria-labelledby="titre-editeur">
+                    <h2 id="titre-editeur">Éditeur du site</h2>
+                    <dl>
+                        <dt>Nom</dt>
+                        <dd>Vite & Gourmand</dd>
+                        <dt>Forme juridique et capital</dt>
+                        <dd>SARL au capital de 10 000 €</dd>
+                        <dt>Adresse</dt>
+                        <dd>12 rue du fictif, 33000 Bordeaux</dd>
+                        <dt>SIRET</dt>
+                        <dd>12345678912345</dd>
+                        <dt>Téléphone</dt>
+                        <dd>05 36 49 15 29</dd>
+                        <dt>Mail</dt>
+                        <dd>vitegourmand.demo@gmail.com</dd>
+                        <dt>Directeurs de la publication</dt>
+                        <dd>Julie et José</dd>
+                    </dl>
+                </section>
+            </div>
+
+            <div class="col-lg-6">
+                <section class="bloc-legal" aria-labelledby="titre-hebergement">
+                    <h2 id="titre-hebergement">Hébergement</h2>
+                    <dl>
+                        <dt>Nom</dt>
+                        <dd>alwaysdata</dd>
+                        <dt>Forme juridique et capital</dt>
+                        <dd>SARL au capital de 200 000 €</dd>
+                        <dt>RCS</dt>
+                        <dd>Paris 492 893 490</dd>
+                        <dt>Adresse</dt>
+                        <dd>91 rue du Faubourg Saint-Honoré, 75008 Paris</dd>
+                        <dt>Site</dt>
+                        <dd><a href="https://www.alwaysdata.com">www.alwaysdata.com</a></dd>
+                    </dl>
+                </section>
+            </div> 
+        </div>
+        <section class="mt-5" aria-labelledby="titre-donnees-personnelles">
+        <h2 id="titre-donnees-personnelles">Données personnelles</h2>
+        <p>Vite & Gourmand est responsable du traitement des données personnelles collectées sur ce site.</p>
+            <table class="table">
+                <caption>Données collectées et durée de conservation</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Données</th>
+                        <th scope="col">Finalité</th>
+                        <th scope="col">Durée de conservation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Compte : nom, prénom, mail, GSM, adresse, mot de passe (enregistré sous forme d'empreinte, jamais en clair)</td>
+                        <td>Créer le compte, préremplir et livrer les commandes</td>
+                        <td>Tant que le compte existe, puis 3 ans après la dernière commande</td>
+                    </tr>
+                    <tr>
+                        <td>Commandes : adresse et date de la prestation, prix, suivi</td>
+                        <td>Exécuter la commande, preuve de la vente</td>
+                        <td>10 ans (obligation légale)</td>
+                    </tr>
+                    <tr>
+                        <td>Avis : note et commentaire (le nom n'est jamais affiché)</td>
+                        <td>Informer les autres visiteurs</td>
+                        <td>Supprimés avec le compte</td>
+                    </tr>
+                    <tr>
+                        <td>Formulaire de contact : nom, mail, message</td>
+                        <td>Répondre à la demande</td>
+                        <td>Transmis par mail, non enregistré sur le site</td>
+                    </tr>
+                    <tr>
+                        <td>Journal technique : identifiant du compte uniquement</td>
+                        <td>Sécurité et correction des erreurs</td>
+                        <td>30 jours</td>
+                    </tr>
+                </tbody>
+            </table>
+            <section aria-labelledby="titre-destinataires-donnees">
+                <h3 id="titre-destinataires-donnees">Destinataires des données</h3>
+                <ul>
+                    <li>IGN (Géoplateforme) : reçoit l'adresse de livraison, pour calculer les frais de livraison.</li>
+                    <li>alwaysdata : héberge le site et ses données, et envoie les mails.</li>
+                    <li>MongoDB Atlas : ne reçoit aucune donnée personnelle, seulement des statistiques anonymes (nombre de commandes par menu), pour l'espace administrateur.</li>
+                </ul>
+            </section>
+            <h3>Vos droits</h3>
+            <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition, de limitation et de portabilité de vos données. Pour exercer ces droits, écrivez à vitegourmand.demo@gmail.com. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL <a href="https://www.cnil.fr">www.cnil.fr</a>.</p>
+        </section>
+        <section class="mt-5" aria-labelledby="titre-credits">
+            <h2 id="titre-credits">Crédits</h2>
+            <ul>
+                <li>Photo de l'accueil (bandeau) : Jed Owen, sur Unsplash (licence Unsplash)</li>
+                <li>Photo de Julie : Steven Cleghorn, sur Unsplash (licence Unsplash)</li>
+                <li>Photo de José : Christian Buehner, sur Unsplash (licence Unsplash)</li>
+                <li>Polices Fraunces et Inter : (licence SIL Open Font License)</li>
+            </ul>
+        </section>
+    </div>
+{% endblock %}
