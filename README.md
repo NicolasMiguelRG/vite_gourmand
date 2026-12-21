@@ -108,6 +108,7 @@ vite_gourmand/
 │   └── php/Dockerfile     ← image PHP 8.4 + Apache de l'environnement local
 ├── docs/                  ← documentation du projet (détaillée plus bas)
 ├── public/                ← racine web : seul dossier accessible depuis le navigateur (index.php)
+│   └── uploads/menus/     ← photos des menus (démonstration, puis envoyées par les employés)
 ├── sql/
 │   ├── 01-creation.sql    ← création des tables (écrit à la main)
 │   └── 02-insertion.sql   ← données de démonstration
