@@ -1,0 +1,40 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Nos menus - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5">
+        <h1>Nos menus</h1>
+        <div class="row gy-4 mt-4">
+            {% for menu in menus %}
+                <div class="col-lg-4">
+                    <article class="carte-menu">
+                        {% for photo in menu.photos %}
+                            {% if photo.estPrincipale %}
+                                <img src="{{ asset('uploads/menus/' ~ photo.cheminFichier) }}" alt="{{ photo.texteAlternatif }}">
+                            {% endif %}
+                        {% endfor %}
+                        <div class="carte-menu-contenu">
+                            <ul class="etiquettes">
+                                {% if menu.stock === 0 %}
+                                    <li class="etiquette etiquette-epuise">Épuisé</li>
+                                {% endif %}
+                                <li class="etiquette">{{ menu.theme.libelle }}</li>
+                                
+                                {% for regime in menu.regimes %}
+                                    <li class="etiquette">{{ regime.libelle }}</li>
+                                {% endfor %}
+                            </ul>
+                            <h2 class="h3">{{ menu.titre }}</h2>
+                            <p class="carte-menu-description">{{ menu.description }}</p>
+                            <p>À partir de {{ menu.nombrePersonneMinimum }} personnes - {{ menu.prixMinimum|number_format(2, ',', ' ') }}&nbsp;€</p>
+                            <a href="#" class="btn btn-primary w-100">Voir le menu<span class="visually-hidden">: {{ menu.titre }}</span></a>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+
+{% endblock %}

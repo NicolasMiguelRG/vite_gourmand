@@ -302,9 +302,34 @@ h3, .h3 { line-height: 1.3; }
     margin-top: 0.5rem;
 }
 
+// Étiquettes : côte à côte, sans puces, espacées (charte)
+.etiquettes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding-left: 0;
+}
+
+// Étiquettes : pilule vert sauge, petit texte (charte)
+.etiquette {
+    background-color: $marque-secondaire-fond;
+    color: $marque-secondaire-texte;
+    font-size: 0.875rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+}
+
+// Étiquette « Épuisé » : couleurs d'alerte (charte, RG-06)
+.etiquette-epuise {
+    background-color: $alerte-fond;
+    color: $alerte-texte;
+}
+
 // ============================================================
 // 5. Styles des pages
 // ============================================================
 
 @import 'pages/accueil';
 @import 'pages/pages_legales';
+@import 'pages/menus';

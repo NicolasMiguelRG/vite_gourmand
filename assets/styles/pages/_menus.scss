@@ -1,0 +1,24 @@
+// Page des menus, carte : fond clair, coins arrondis, même hauteur sur une ligne 
+.carte-menu {
+    background-color: $neutre-surface;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    height: 100%;
+}
+
+// Page des menus, photo : toute la largeur, hauteur fixe, recadrée sans déformation
+.carte-menu img {
+    width: 100%;
+    height: 12.5rem;
+    object-fit: cover;
+}
+
+// Page des menus, contenu sous la photo : marge intérieur de la charte
+.carte-menu-contenu {
+    padding: 1rem;
+}
+
+// Pages de menus, description : texte secondaire (mockups)
+.carte-menu-description {
+    color: $neutre-texte-secondaire;
+}

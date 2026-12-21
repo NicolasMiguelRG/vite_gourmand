@@ -123,7 +123,7 @@ Ce changement est sans conséquence pour le projet :
 L'expression du besoin demande un fichier SQL de création de la base et d'intégration des données, et précise que l'utilisation de fixtures ou de migrations ne prouve pas la maîtrise du SQL (p. 11). J'ai donc organisé le travail ainsi :
 
 - **la structure de la base est écrite à la main en SQL** (`CREATE TABLE`, clés, contraintes), à partir du modèle conceptuel de données. Ce fichier est la référence ;
-- **les entités Doctrine décrivent ces tables**, sans migrations Doctrine pour créer la base : il n'y a ainsi qu'une seule source de vérité. La commande `doctrine:schema:validate` vérifie que les entités correspondent bien aux tables ;
+- **les entités Doctrine décrivent ces tables**, sans migrations Doctrine pour créer la base : il n'y a ainsi qu'une seule source de vérité. La commande `doctrine:schema:update --dump-sql`, lancée sans `--force`, affiche les différences entre les entités et les tables sans rien modifier : une entité est juste quand sa table n'y apparaît plus. Seule différence acceptée : le nom de l'index des tables de liaison (`adapte`, `propose`, `contient`, `contient_fige`), que Doctrine ne permet pas de choisir et qui n'a aucun effet sur le fonctionnement ;
 - **les données de départ sont insérées par un fichier SQL écrit à la main** : thèmes et régimes, quatorze allergènes, horaires, compte administrateur, menus de démonstration (dont les identifiants servent au manuel d'utilisation) ;
 - **certaines requêtes sont écrites en SQL**, avec des paramètres (requêtes préparées), là où le SQL a du sens : par exemple le filtrage des menus ou l'historique des actions d'un employé.
 
