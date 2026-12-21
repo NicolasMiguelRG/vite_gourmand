@@ -148,7 +148,7 @@ Il a servi à compiler l'extension `mongodb`, à vérifier les bases et les site
 
 ### MongoDB Atlas
 
-La base non relationnelle de la préproduction et de la production est un **cluster gratuit** de MongoDB Atlas, nommé `vite-gourmand`. Il est hébergé chez AWS, dans la région **Paris (eu-west-3)** : les données restent en France. Il fonctionne en **MongoDB 8.0.39**, la même version majeure que le conteneur local (`mongo:8.0`). Atlas ne permet qu'un cluster gratuit par projet : la préproduction et la production partagent donc ce cluster, chacune avec sa propre base et son propre utilisateur, comme sur alwaysdata.
+La base non relationnelle de la préproduction et de la production est un **cluster gratuit** de MongoDB Atlas, nommé `vite-gourmand`. Il est hébergé chez AWS, dans la région **Paris (eu-west-3)** : les données restent en France. Il fonctionne en **MongoDB 8.0**, la même version majeure que le conteneur local (`mongo:8.0`) : 8.0.39 à la création, 8.0.40 le 21 décembre 2026, car Atlas applique lui-même les versions corrigées. Atlas ne permet qu'un cluster gratuit par projet : la préproduction et la production partagent donc ce cluster, chacune avec sa propre base et son propre utilisateur, comme sur alwaysdata.
 
 | Base | Utilisateur | Droits |
 |---|---|---|
@@ -384,7 +384,7 @@ Durée constatée : 35 secondes pour la préproduction, un peu plus d'une minute
 | `SSH_CLE_DEPLOIEMENT` | Clé SSH privée, dédiée au déploiement |
 | `SSH_KNOWN_HOSTS` | Empreinte du serveur SSH d'alwaysdata |
 
-La clé (`ed25519`) a été créée uniquement pour la pipeline. Elle n'a pas de phrase de passe, puisque personne ne peut la taper pendant le déploiement : c'est pour cela qu'elle ne sert à rien d'autre. Sa partie publique a été ajoutée au serveur avec `ssh-copy-id`. Si elle était exposée, il suffirait de retirer sa ligne du fichier `~/.ssh/authorized_keys` du serveur, sans changer le mot de passe du compte.
+La clé (`ed25519`) a été créée uniquement pour la pipeline. Elle n'a pas de phrase de passe, puisque personne ne peut la taper pendant le déploiement : c'est pour cela qu'elle ne sert à rien d'autre. Sa partie publique a été ajoutée au serveur avec `ssh-copy-id`. Si elle était exposée, il suffirait de retirer sa ligne du fichier `~/.ssh/authorized_keys` du serveur, sans changer le mot de passe du compte. Elle a été remplacée le 21 décembre 2026 (voir « Incident de sécurité du 15 décembre 2026 »).
 
 L'empreinte du serveur permet à la pipeline de vérifier qu'elle parle bien au serveur d'alwaysdata, et non à un imposteur. Je ne l'ai pas désactivée : j'ai vérifié que l'empreinte lue par `ssh-keyscan` était identique à celle enregistrée sur mon poste (`SHA256:TvrGYSwNIKR1WW/1hYH7967mIz5FP1K51XW8OgNO6JU`).
 
@@ -413,3 +413,61 @@ La première mise en production, le 29 novembre 2026, a créé la release **v0.1
 - tester automatiquement le site après chaque déploiement (par exemple avec `curl`, en donnant à la pipeline les identifiants de la préproduction dans un secret) ;
 - demander une approbation manuelle avant le déploiement de la production (environnements GitHub) ;
 - construire le site sur GitHub et copier le résultat sur le serveur (`rsync`).
+
+## Incident de sécurité du 15 décembre 2026
+
+### Ce qui s'est passé
+
+alwaysdata a subi une intrusion du 15 décembre 2026 à 6 h 55 au 16 décembre vers 13 h 30 ([bulletin de sécurité d'alwaysdata](https://help.alwaysdata.com/fr/blog/2026-12-18-security-bulletin-december-15-intrusion/)). L'attaquant a eu accès à l'infrastructure et a cherché les secrets écrits en clair : mots de passe dans les fichiers de configuration, identifiants de bases de données, clés SSH.
+
+Pour ce projet, les secrets les plus exposés sont ceux des fichiers `.env.local` des deux sites. J'ai donc considéré que **tous les secrets du compte `devnicolas` étaient compromis**, et je les ai tous renouvelés le 21 décembre 2026.
+
+Deux éléments n'étaient pas exposés :
+
+- les mots de passe gérés par alwaysdata lui-même, stockés sous forme d'empreintes ;
+- la clé privée de déploiement : elle n'a jamais été sur le serveur, qui ne garde que la clé publique. Je l'ai quand même remplacée, comme le recommande alwaysdata.
+
+Le site ne contient que des données de démonstration : aucune personne réelle n'est concernée. Pour un vrai client, il faudrait évaluer s'il faut prévenir la CNIL (dans les 72 heures, article 33 du RGPD) et les personnes dont les données étaient accessibles.
+
+### Secrets renouvelés
+
+J'ai d'abord sécurisé l'accès au compte, puis les secrets de l'application. Pour chaque mot de passe utilisé par un site, je prépare la modification de `.env.local` dans l'éditeur, je change le mot de passe chez le fournisseur, puis j'enregistre aussitôt : le site n'est coupé que quelques secondes.
+
+| Secret | Où il est changé | Où il est utilisé | Vérification |
+|---|---|---|---|
+| Connexion à l'interface alwaysdata | — | — | Je me connecte avec mon compte Google, protégé par la validation en deux étapes (la double authentification d'alwaysdata ne fonctionne pas avec la connexion Google) |
+| Mot de passe SSH `devnicolas` | **Accès distant > SSH** | Mon accès en ligne de commande | Connexion SSH ; `~/.ssh/authorized_keys` ne contient aucune clé inconnue |
+| Clé de déploiement | Nouvelle clé `ed25519` (`ssh-keygen`, `ssh-copy-id`) | Secret GitHub `SSH_CLE_DEPLOIEMENT` | Ancienne clé retirée du serveur **avant** de relancer le déploiement de la préproduction : sa réussite prouve que la nouvelle clé est utilisée |
+| Utilisateurs MariaDB `devnicolas_preprod`, `devnicolas_prod` et `devnicolas` | **Bases de données > MySQL > Utilisateurs** | `DATABASE_URL` des deux sites (`devnicolas` sert seulement à l'administration) | Page d'accueil avec les horaires lus en base ; `SELECT VERSION();` pour `devnicolas` |
+| Utilisateurs Atlas `vg_preprod` et `vg_prod` | Atlas, **Database Access > Edit Password** | `MONGODB_URL` des deux sites | `php bin/console app:nosql:resynchroniser` sur chaque site |
+| Adresse `devnicolas@alwaysdata.net` | **Emails > Adresses** | `MAILER_DSN` des deux sites et `.env` de mon portfolio | `mailer:test` reçu depuis chaque site ; formulaire de contact du portfolio |
+| `APP_SECRET` | Nouvelle clé par site (`php -r 'echo bin2hex(random_bytes(16)), PHP_EOL;'`) | `.env.local` de chaque site | Les deux sites s'affichent ; les deux valeurs sont différentes (comptées sans être affichées) |
+| Accès à la préproduction | `htpasswd -B`, sans `-c` | `~/protection/vg-preprod.htpasswd` | Nouveau mot de passe accepté dans une fenêtre de navigation privée |
+| Comptes de production du site (5 comptes) | `security:hash-password`, puis `UPDATE` dans la session MariaDB | Table `utilisateur` de la production | 5 empreintes bcrypt complètes et toutes différentes |
+
+Les nouveaux mots de passe des bases font toujours 32 caractères (lettres et chiffres seulement, voir « Bases de données »). Les deux `.env.local` restent en droits `600`. La connexion avec les nouveaux mots de passe des comptes de production sera testée quand la page de connexion sera en ligne.
+
+### Vérifications d'intégrité
+
+J'ai vérifié que rien n'avait été modifié pendant l'intrusion :
+
+- **fichiers des sites** : `git status --short` n'affiche rien sur les deux sites, et le commit du serveur est le même que sur GitHub (`dev` pour la préproduction, `main` pour la production) ;
+- **fichiers ignorés par Git** (`vendor/`, `var/`, `public/assets/`, `.env.local`) : `git status` ne les surveille pas. J'ai donc cherché tous les fichiers du compte modifiés pendant l'intrusion, avec une heure de marge de chaque côté, car je ne connais pas le fuseau horaire du serveur. Seuls les journaux d'alwaysdata ont été modifiés :
+
+```bash
+find ~ -type f -newermt "2026-12-15 05:55" ! -newermt "2026-12-16 14:30" ! -path "*/admin/logs/*"
+```
+
+- **bases de données** : aucune page du site n'écrit encore en base. Chaque table des deux bases MariaDB contient donc exactement le nombre de lignes de `sql/02-insertion.sql`, et la production contient bien ses 5 comptes. Dans MongoDB, chaque base contient ses 8 commandes.
+
+Ces vérifications ont deux limites : la date d'un fichier peut être falsifiée, et compter les lignes ne détecte pas une valeur modifiée dans une ligne existante.
+
+### Procédure à réutiliser
+
+Si un secret fuit à nouveau, je suis le même ordre :
+
+1. sécuriser l'accès au compte : connexion à l'interface, mot de passe SSH, clés autorisées dans `authorized_keys` ;
+2. remplacer la clé de déploiement, et retirer l'ancienne **avant** de tester la nouvelle ;
+3. pour chaque secret d'un site : générer le nouveau, préparer `.env.local`, changer le secret chez le fournisseur, enregistrer, vérifier le site ;
+4. vérifier les fichiers et les bases sur la période de la fuite ;
+5. noter l'incident dans ce document, sans aucun secret.
