@@ -21,10 +21,14 @@ export default class extends Controller {
 
         // Cet en-tête permet au serveur de reconnaître une requête AJAX
         const reponse = await fetch(this.element.action + '?' + adresse, {
-            headers: { 'X-Requested-With' : 'XMLHttpRequest'}
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
         });
         const html = await reponse.text();
         document.getElementById('liste-menus').innerHTML = html;
+
+        // Annonce le nombre de menus aux lecteurs d'écran
+        const nombreMenus = document.querySelectorAll('.carte-menu').length;
+        document.getElementById('messageResultat').textContent = nombreMenus + ' menu(s) affiché(s)';
     }
 
     /**
@@ -48,6 +52,15 @@ export default class extends Controller {
         const curseurMin = document.getElementById('fourchetteMin');
         const curseurMax = document.getElementById('fourchetteMax');
 
+        // La dernière poignée bougée passe devant, pour pouvoir séparer les deux
+        if (evenement.target === curseurMin) {
+            curseurMin.style.zIndex = 1;
+            curseurMax.style.zIndex = 0;
+        } else if (evenement.target === curseurMax) {
+            curseurMin.style.zIndex = 0;
+            curseurMax.style.zIndex = 1;
+        }
+
         //Number() transforme le texte du curseur en nombre, pour bien comparer
         if (Number(curseurMin.value) > Number(curseurMax.value)) {
             //La poignée que le visiteur bouge entraîne l'autre avec elle
@@ -66,6 +79,18 @@ export default class extends Controller {
     afficherPrix() {
         document.getElementById('valeurMin').textContent = document.getElementById('fourchetteMin').value;
         document.getElementById('valeurMax').textContent = document.getElementById('fourchetteMax').value;
+
+        // Position de chaque poignée sur la barre, en pourcentage
+        const curseurMin = document.getElementById('fourchetteMin');
+        const curseurMax = document.getElementById('fourchetteMax');
+        const etendue = curseurMin.max - curseurMin.min;
+        const debut = (curseurMin.value - curseurMin.min) / etendue * 100;
+        const fin = (curseurMax.value - curseurMin.min) / etendue * 100;
+
+        // Transmet les positions aux variables CSS de la barre
+        const barre = document.querySelector('.curseur-double');
+        barre.style.setProperty('--debut', debut + '%');
+        barre.style.setProperty('--fin', fin + '%');
     }
 
     /**

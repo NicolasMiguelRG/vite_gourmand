@@ -17,39 +17,44 @@ use Symfony\Component\HttpFoundation\Request;
 final class MenuController extends AbstractController
 {
     /**
-     * Affiche la liste des menus, filtrée selon les paramètres de l'URL.
-     * 
-     * Renvoie la page complète, ou selement les cartes des menus si la requête est en AJAX (filtrage sans rechargement).
-     * 
-     * Un paramètre vide ou invalide vaut null (FILTER_NULL_ON_FAILURE) au lieu de proivoquer une erreur 404.
-     * 
-     * @param int|null $theme               Identifiant du thème
-     * @param int|null $regime              Identifiant du régime
-     * @param int|null $personnes           Nombre de personnes
-     * @param int|null $prixMaximum         Prix maximum
-     * @param int|null $fourchetteMin       Borne basse de la fourchette de prix
-     * @param int|null $fourchetteMax       Borne hausse de la fourchette de prix
+     * Affiche la page des menus, ou seulement les cartes pour une requête AJAX.
+     *
+     * Les filtres viennent de l'adresse ; une valeur invalide devient null et n'est pas appliquée.
+     *
+     * @param Request          $request          La requête, pour reconnaître l'AJAX
+     * @param MenuRepository   $menuRepository   L'accès aux menus
+     * @param ThemeRepository  $themeRepository  L'accès aux thèmes, pour la liste déroulante
+     * @param RegimeRepository $regimeRepository L'accès aux régimes, pour la liste déroulante
+     * @param int|null         $theme            L'identifiant du thème choisi
+     * @param int|null         $regime           L'identifiant du régime choisi
+     * @param int|null         $personnes        Le nombre de convives
+     * @param int|null         $prixMaximum      Le budget maximum, en euros
+     * @param int|null         $fourchetteMin    Le prix le plus bas de la fourchette, en euros
+     * @param int|null         $fourchetteMax    Le prix le plus haut de la fourchette, en euros
+     *
+     * @return Response La page complète, ou le fragment HTML des cartes
      */
     #[Route('/menus', name: 'app_menus')]
     public function liste(
-    Request $request,
-    MenuRepository $menuRepository,
-    ThemeRepository $themeRepository,
-    RegimeRepository $regimeRepository,
-    #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $theme = null,
-    #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $regime = null,
-    #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $personnes = null,
-    #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $prixMaximum = null,
-    #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $fourchetteMin = null,
-    #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $fourchetteMax = null
-    ): Response
-    {
-        $menus = $menuRepository->filtrerMenus($theme, 
-        $regime, 
-        $personnes, 
-        $prixMaximum,
-        $fourchetteMin,
-        $fourchetteMax);
+        Request $request,
+        MenuRepository $menuRepository,
+        ThemeRepository $themeRepository,
+        RegimeRepository $regimeRepository,
+        #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $theme = null,
+        #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $regime = null,
+        #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $personnes = null,
+        #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $prixMaximum = null,
+        #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $fourchetteMin = null,
+        #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $fourchetteMax = null
+    ): Response {
+        $menus = $menuRepository->filtrerMenus(
+            $theme,
+            $regime,
+            $personnes,
+            $prixMaximum,
+            $fourchetteMin,
+            $fourchetteMax
+        );
 
         //Requête AJAX du filtre : on renvoie uniquement les cartes, sans le layout
         if ($request->isXmlHttpRequest()) {

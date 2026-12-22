@@ -40,6 +40,7 @@ Extensions installées dans WSL :
 | WSL | Ouvrir le projet dans Ubuntu |
 | PHP Intelephense | Complétion et détection des erreurs PHP (réglée sur PHP 8.4.28 dans `.vscode/settings.json`) |
 | Twig Language 2 | Coloration des gabarits Twig |
+| Twig Language 2 | Coloration et mise en forme des gabarits Twig, à chaque enregistrement (réglage « Format On Save » de VS Code) |
 | YAML | Vérification des fichiers de configuration (`compose.yaml`, `config/`) |
 | GitLens | Historique et auteur de chaque ligne |
 | Container Tools | Suivi des conteneurs Docker |

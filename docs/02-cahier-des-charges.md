@@ -382,6 +382,7 @@ que j'ai faits lorsque l'expression du besoin était incomplète ou ambiguë. Il
 - Indicateur du nombre de commandes en attente dans l'espace employé.
 - Rôle « livreur », avec un accès limité aux commandes à livrer.
 - Renvoi automatique des mails dont l'envoi a échoué (file d'attente).
+- Choix de plusieurs régimes à la fois dans les filtres des menus : l'expression du besoin demande un filtre sur un seul régime (p. 5). Une évolution possible serait de proposer des cases à cocher, pour trouver par exemple un menu végétarien et sans gluten.
 
 ## User stories
 

@@ -17,23 +17,33 @@ class MenuRepository extends ServiceEntityRepository
     }
 
 
-    //Filtres regime, personnesMin, prixMax, fourchetteMin, et fourchetteMax
     /**
+     * Trouve les menus publiés qui correspondent aux filtres choisis par le visiteur.
+     *
+     * Un filtre à null n'est pas appliqué ; les filtres remplis se combinent.
+     *
+     * @param int|null $themeId       L'identifiant du thème
+     * @param int|null $regimeId      L'identifiant du régime que le menu doit posséder
+     * @param int|null $personnes     Le nombre de convives : le minimum du menu ne doit pas le dépasser
+     * @param int|null $prixMaximum   Le budget maximum, en euros
+     * @param int|null $fourchetteMin Le prix le plus bas de la fourchette, en euros
+     * @param int|null $fourchetteMax Le prix le plus haut de la fourchette, en euros
+     *
      * @return Menu[]
      */
-    public function filtrerMenus(?int $themeId = null, 
-    ?int $regimeId = null, 
-    ?int $personnes = null, 
-    ?int $prixMaximum = null,
-    ?int $fourchetteMin = null,
-    ?int $fourchetteMax = null
-    ): array
-    {
+    public function filtrerMenus(
+        ?int $themeId = null,
+        ?int $regimeId = null,
+        ?int $personnes = null,
+        ?int $prixMaximum = null,
+        ?int $fourchetteMin = null,
+        ?int $fourchetteMax = null
+    ): array {
         $qb = $this->createQueryBuilder('m')
             ->where('m.statut = :statut')
             ->setParameter('statut', 'publié')
             ->orderBy('m.id', 'ASC');
-        
+
         if ($themeId !== null) {
             $qb->andWhere('m.theme = :theme')
                 ->setParameter('theme', $themeId);
@@ -67,14 +77,18 @@ class MenuRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
-    //Méthode pour la fourchette des prix
+    /**
+     * Trouve le prix le plus bas et le prix le plus haut parmi les menus publiés.
+     * 
+     * @return array{minimum: string|null, maximum: string|null}
+     */
     public function trouverPrixExtremes(): array
     {
         $qb = $this->createQueryBuilder('m')
-                    ->select('MIN(m.prixMinimum) AS minimum, MAX(m.prixMinimum) AS maximum')
-                    ->where('m.statut = :statut')
-                    ->setParameter('statut', 'publié');
-                    
+            ->select('MIN(m.prixMinimum) AS minimum, MAX(m.prixMinimum) AS maximum')
+            ->where('m.statut = :statut')
+            ->setParameter('statut', 'publié');
+
         return $qb->getQuery()->getSingleResult();
     }
 }
