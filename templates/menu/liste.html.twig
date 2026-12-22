@@ -5,36 +5,64 @@
 {% block body %}
     <div class="container-lg py-5">
         <h1>Nos menus</h1>
-        <div class="row gy-4 mt-4">
-            {% for menu in menus %}
-                <div class="col-lg-4">
-                    <article class="carte-menu">
-                        {% for photo in menu.photos %}
-                            {% if photo.estPrincipale %}
-                                <img src="{{ asset('uploads/menus/' ~ photo.cheminFichier) }}" alt="{{ photo.texteAlternatif }}">
-                            {% endif %}
-                        {% endfor %}
-                        <div class="carte-menu-contenu">
-                            <ul class="etiquettes">
-                                {% if menu.stock === 0 %}
-                                    <li class="etiquette etiquette-epuise">Épuisé</li>
-                                {% endif %}
-                                <li class="etiquette">{{ menu.theme.libelle }}</li>
-                                
-                                {% for regime in menu.regimes %}
-                                    <li class="etiquette">{{ regime.libelle }}</li>
-                                {% endfor %}
-                            </ul>
-                            <h2 class="h3">{{ menu.titre }}</h2>
-                            <p class="carte-menu-description">{{ menu.description }}</p>
-                            <p>À partir de {{ menu.nombrePersonneMinimum }} personnes - {{ menu.prixMinimum|number_format(2, ',', ' ') }}&nbsp;€</p>
-                            <a href="#" class="btn btn-primary w-100">Voir le menu<span class="visually-hidden">: {{ menu.titre }}</span></a>
-                        </div>
-                    </article>
-                </div>
-            {% endfor %}
+        
+        {# Bouton des filtres : le nombre entre parenthèses sera modifié par le JavaScript #}
+        <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#panneau-filtres" aria-expanded="false" aria-controls="panneau-filtres" >Filtres <span id="nombreFiltres">0</span></button>
+
+        <div class="collapse" id="panneau-filtres">
+
+            <form data-controller="filtres" data-action="change->filtres#filtrer input->filtres#limiterFourchette input->filtres#afficherPrix" action="{{ path('app_menus') }}">
+                {# Filtre thèmes avec liste déroulante #}
+                <label for="theme" class="form-label">Thème</label>
+                <select name="theme" id="theme" class="form-select">
+                    <option value="">Tous</option>
+                    {% for theme in themes %}
+                       <option value="{{ theme.id }}">{{ theme.libelle }}</option> 
+                    {% endfor %}
+                </select>
+
+                {# Filtre régimes avec liste déroulante #}
+                <label for="regime" class="form-label">Régime</label>
+                <select name="regime" id="regime" class="form-select">
+                    <option value="">Tous</option>
+                    {% for regime in regimes %}
+                       <option value="{{ regime.id }}">{{ regime.libelle }}</option> 
+                    {% endfor %}
+                </select>
+
+                {# Filtre nombre de personnes avec un input #}
+                <label for="personnes" class="form-label">Nombre de personnes</label>
+                <input type="number" name="personnes" id="personnes" class="form-control" min="1" placeholder="Ex : 12" aria-describedby="aide-personnes">
+                <div id="aide-personnes" class="form-text">Affiche les menus possibles pour ce nombre de personnes</div>
+
+                {# Filtre Groupe Prix avec input et une fourchette  #}
+                <fieldset>
+                    <legend class="fs-6">Prix</legend>
+                    <label for="prixMaximum" class="form-label">Maximum (€)</label>
+                    <input type="number" min="0" name="prixMaximum" id="prixMaximum" class="form-control">
+                    <label for="fourchetteMin" class="form-label">Prix minimum</label>
+
+                    <p>Fourchette : <span id="valeurMin">{{ prix.minimum|round(0, 'floor') }}</span> € - <span id="valeurMax">{{ prix.maximum|round(0, 'ceil') }}</span>€</p>
+
+                    {# Fourchette prix Minimum #}
+                    <input type="range" name="fourchetteMin" id="fourchetteMin" class="form-range"
+                        min="{{ prix.minimum|round(0, 'floor') }}"
+                        max="{{ prix.maximum|round(0, 'ceil') }}"
+                        value="{{ prix.minimum|round(0, 'floor') }}">
+                    
+                    {# Fourchette prix maximum #}
+                    <label for="fourchetteMax" class="form-label">Prix maximum</label>
+                    <input type="range" name="fourchetteMax" id="fourchetteMax" class="form-range"
+                        min="{{ prix.minimum|round(0, 'floor') }}"
+                        max="{{ prix.maximum|round(0, 'ceil') }}"
+                        value="{{ prix.maximum|round(0, 'ceil') }}">
+                </fieldset>
+                <button type="button" class="btn btn-outline-primary" data-action="filtres#reinitialiser">Réinitialiser les filtres</button>
+            </form>
+        </div>
+
+        <div class="row gy-4 mt-4" id="liste-menus">
+            {% include "menu/_cartes.html.twig" %}
         </div>
     </div>
-
-
 {% endblock %}
