@@ -54,6 +54,18 @@ $btn-padding-x: 22px;
 $btn-border-radius: 8px;
 $btn-disabled-opacity: 1;
 
+// Champs de formulaire
+$input-bg: $neutre-surface;
+$input-border-color: $neutre-bordure;
+$input-border-radius: 8px;
+$input-padding-y: 11px;
+$input-padding-x: 16px;
+$input-placeholder-color: $neutre-texte-secondaire;
+$form-text-color: $neutre-texte-secondaire;
+
+// Curseurs : barre transparente, dessinée dans nos styles (pages/_menus.scss)
+$form-range-track-bg: transparent;
+
 // Polices
 $font-family-base: Inter, system-ui, sans-serif;
 $headings-font-family: Fraunces, Georgia, serif;
