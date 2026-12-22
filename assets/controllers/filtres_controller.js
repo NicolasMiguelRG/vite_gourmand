@@ -23,6 +23,13 @@ export default class extends Controller {
         const reponse = await fetch(this.element.action + '?' + adresse, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         });
+
+        // SI le serveur répond par une erreur, on prévient le visiteur et on s'arrête là
+        if (!reponse.ok) {
+            document.getElementById('liste-menus').textContent = 'Erreur : les menus n\'ont pas pu être chargés. Réessayez dans quelques minutes.';
+            return;
+        }
+
         const html = await reponse.text();
         document.getElementById('liste-menus').innerHTML = html;
 

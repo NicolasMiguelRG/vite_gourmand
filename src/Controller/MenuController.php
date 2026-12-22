@@ -12,7 +12,7 @@ use App\Repository\RegimeRepository;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Gère l'affichage et le fitlrage des menus.
+ * Gère l'affichage et le filtrage des menus.
  */
 final class MenuController extends AbstractController
 {
