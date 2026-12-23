@@ -13,6 +13,7 @@ use Symfony\Component\Mime\Email;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
  * Gère la page de contact.
@@ -26,48 +27,57 @@ final class ContactController extends AbstractController
      * Affiche le formulaire de contact et traite son envoi.
      * 
      * @param Request $request La requête, qui contient la saisie du visiteur
-     * 
-     * @param MailerInterface $mailer Le service d'envoi des mails
-     * 
+     * @param MailerInterface $mailer Le service d'envoi des mails 
      * @param LoggerInterface $logErreur Le journal des erreurs
+     * @param RateLimiterFactoryInterface $contactLimiter La limite d'envois par visiteur
      * 
      * @return Response La page de contact, ou une redirection après l'envoi
      */
     #[Route('/contact', name: 'app_contact')]
-    public function contacter(Request $request, MailerInterface $mailer, LoggerInterface $logErreur): Response
+    public function contacter(Request $request, MailerInterface $mailer, LoggerInterface $logErreur, RateLimiterFactoryInterface $contactLimiter): Response
     {
         $contact = new DemandeContact();
         $formulaire = $this->createForm(ContactType::class, $contact);
-
-        // Remplit l'objet avec la saisie du visiteur, si le formulaire a été envoyé
         $formulaire->handleRequest($request);
 
-        // Formulaire envoyé et toutes les contraintes respectées
-        if ($formulaire->isSubmitted() && $formulaire->isValid()) {
 
-            // Compose le mail avec la saisie du visiteur
+        if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+            // Champ piège rempli : c'est un robot, on fait semblant d'avoir envoyé
+            if ($formulaire->get('siteWeb')->getData() !== null) {
+                $this->addFlash('success', 'Votre demande a bien été envoyée. Nous vous répondrons par mail.');
+
+                return $this->redirectToRoute('app_contact');
+            }
+
+            $limite = $contactLimiter->create($request->getClientIp());
+
+            if (!$limite->consume()->isAccepted()) {
+                $formulaire->addError(new FormError('Erreur : Vous avez envoyé trop de demandes. Réessayez dans une heure.'));
+
+                return $this->render('contact/contact.html.twig', [
+                    'formulaire' => $formulaire,
+                ]);
+            }
+
             $mail = (new Email())
                 ->to(self::MAIL_CONTACT)
                 ->replyTo($contact->email)
                 ->subject('Contact : ' . $contact->titre)
                 ->text($contact->description);
-            try {
-                $mailer->send($mail);
-    
-                //Message affiché une seule fois, sur la page suivante
-                $this->addFlash('success', 'Votre demande a bien été envoyée. Nous vous répondrons par mail.');
-    
-                // Redirection : actualiser la page ne renvoie pas la demande
-                return $this->redirectToRoute('app_contact');
-            } catch (TransportExceptionInterface $e) {
-                // Panne du serveur mail : journalisée sans les données du visiteur
-                $logErreur->error('Contact : échec de l\'envoi du mail.', ['erreur' => $e->getMessage()]);
 
-                // Erreur affichée sur le formulaire, qui reste rempli
-                $formulaire->addError(new FormError('Votre demande n\'a pas pu être envoyée. Réessayez plus tard.'));
+            try {
+
+                $mailer->send($mail);
+                $this->addFlash('success', 'Votre demande a bien été envoyée. Nous vous répondrons par mail.'); 
+
+                return $this->redirectToRoute('app_contact');
+
+            } catch (TransportExceptionInterface $e) {
+
+                $logErreur->error('Contact : échec de l\'envoi du mail.', ['erreur' => $e->getMessage()]);
+                $formulaire->addError(new FormError('Erreur : Votre demande n\'a pas pu être envoyée. Réessayez plus tard.'));
             }
         }
-
 
         return $this->render('contact/contact.html.twig', [
             'formulaire' => $formulaire,

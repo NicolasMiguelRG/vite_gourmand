@@ -35,6 +35,14 @@ class ContactType extends AbstractType
                 'label' => 'Votre adresse mail',
                 'attr' => ['autocomplete' => 'email']
             ])
+            // Champ piège : invisible, donc rempli seulement par un robot
+            ->add('siteWeb', TextType::class, [
+                'label' => 'Ne remplissez pas ce champ',
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['tabindex' => -1, 'autocomplete' => 'off'],
+                'row_attr' => ['class' => 'visually-hidden', 'aria-hidden' => 'true'],
+            ])
         ;
     }
 
