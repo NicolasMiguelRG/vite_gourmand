@@ -1,0 +1,25 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Contact - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5">
+        <h1>Nous contacter</h1>
+        {# Messages de confirmation ou d'erreur, affichés une seule fois #}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+        <p>Une question sur nos menus ou votre événement ? Écrivez-nous, nous vous répondrons par mail.</p>
+        {# Formulaire de contact #}
+        {{ form_start(formulaire) }}
+            {# Erreurs qui concernent tout le formulaire #}
+            {{ form_errors(formulaire) }}
+            {{ form_row(formulaire.titre) }}
+            {{ form_row(formulaire.description) }}
+            {{ form_row(formulaire.email) }}
+            <button type="submit" class="btn btn-primary">Envoyer</button>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}
