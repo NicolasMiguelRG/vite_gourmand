@@ -63,10 +63,20 @@ class Menu
     #[ORM\OneToMany(targetEntity: Photo::class, mappedBy: 'menu')]
     private Collection $photos;
 
+    /**
+     * @var Collection<int, Plat>
+     */
+    #[ORM\ManyToMany(targetEntity: Plat::class)]
+    #[ORM\JoinTable(name: 'propose')]
+    #[ORM\JoinColumn(name: 'menu_id', referencedColumnName: 'menu_id')]
+    #[ORM\InverseJoinColumn(name: 'plat_id', referencedColumnName: 'plat_id')]
+    private Collection $plats;
+
     public function __construct()
     {
         $this->regimes = new ArrayCollection();
         $this->photos = new ArrayCollection();
+        $this->plats = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -246,5 +256,52 @@ class Menu
         }
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, Plat>
+     */
+    public function getPlats(): Collection
+    {
+        return $this->plats;
+    }
+
+    public function addPlat(Plat $plat): static
+    {
+        if (!$this->plats->contains($plat)) {
+            $this->plats->add($plat);
+        }
+
+        return $this;
+    }
+
+    public function removePlat(Plat $plat): static
+    {
+        $this->plats->removeElement($plat);
+
+        return $this;
+    }
+
+    /**
+     * Indique si le menu ou l'un de ses plats comprend du matériel prêté (RG-31).
+     * 
+     * @return bool Vrai s'il y a au moins un matériel prêté
+     */
+    public function comprendMateriel(): bool
+    {
+        // Si le menu a du matériel prêté : pas besoin de regarder les plats
+        if ($this->descriptionMateriel !== null) {
+            return true;
+        }
+
+        //sinon, on regarde les plats un par un 
+        foreach ($this->plats as $plat) {
+            if ($plat->getDescriptionMateriel() !== null) {
+                return true;
+            }
+        }
+
+        // Rien trouvé, ni dans le menu, ni dans les plats 
+        return false;
     }
 }

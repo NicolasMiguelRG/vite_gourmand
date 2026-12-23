@@ -10,6 +10,8 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use App\Repository\ThemeRepository;
 use App\Repository\RegimeRepository;
 use Symfony\Component\HttpFoundation\Request;
+use App\Entity\Menu;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Gère l'affichage et le filtrage des menus.
@@ -73,5 +75,28 @@ final class MenuController extends AbstractController
             'regimes' => $regimes,
             'prix' => $prix,
         ]);
+    }
+
+    /**
+     * Affiche le menu en détail
+     * 
+     * @param Menu $menu Le menu dont l'identifiant est dans l'adresse
+     * 
+     * @return Response La page du menu
+     * 
+     * @throws NotFoundHttpException Si le menu n'est pas publié
+     */
+    #[Route('/menus/{id}', name: 'app_menu_detail')]
+    public function detail(Menu $menu): Response
+    {
+        // Un brouillon ou un menu archivé ne doit pas être visible, même en tapant son adresse
+        if ($menu->getStatut() !== 'publié') {
+            throw $this->createNotFoundException('Ce menu n\'est pas disponible.');
+        }
+
+        return $this->render('menu/detail.html.twig', [
+            'menu' => $menu
+        ]);
+
     }
 }
