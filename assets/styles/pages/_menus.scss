@@ -4,6 +4,8 @@
     border-radius: 0.75rem;
     overflow: hidden;
     height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 // Page des menus, photo : toute la largeur, hauteur fixe, recadrée sans déformation
@@ -16,11 +18,15 @@
 // Page des menus, contenu sous la photo : marge intérieur de la charte
 .carte-menu-contenu {
     padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 // Pages de menus, description : texte secondaire (mockups)
 .carte-menu-description {
     color: $neutre-texte-secondaire;
+    flex: 1;
 }
 
 // Page des menus, formulaire de filtres : fond clair, coins arrondis, marge intérieur
@@ -76,4 +82,109 @@
             $marque-principale var(--debut, 0%) var(--fin, 100%),
             $marque-secondaire-fond var(--fin, 100%));
     border-radius: 999px;
+}
+
+// Page d'un menu, grande photo : toute la largeur, recadrée sans déformation, plus haute sur ordinateur
+.detail-menu-photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    margin-bottom: 1.5rem;
+
+    @include media-breakpoint-up(lg) {
+        height: 25rem;
+    }
+}
+
+// Page d'un menu, plat : écrit directement sur la page, centré comme sur une carte de restaurant
+.plat {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+// Page d'un menu, photo d'un plat : au-dessus du texte, taille fixe, recadrée sans déformation
+.plat-photo {
+    width: 100%;
+    max-width: 24rem;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+// Page d'un menu, allergènes : texte secondaire, sans marge en bas de la fiche
+.plat-allergenes {
+    color: $neutre-texte-secondaire;
+    margin-bottom: 0;
+}
+
+// Carrousel, flèches : visibles au survol de la photo et au clavier
+.carousel:hover .carousel-control-prev,
+.carousel:hover .carousel-control-next {
+    opacity: 1;
+}
+
+
+.carousel:focus-within .carousel-control-prev,
+.carousel:focus-within .carousel-control-next {
+    opacity: 1;
+}
+
+// Carousel, flèches caché seulement si l'appreil a une souris 
+@media (hover: hover) {
+
+    .carousel .carousel-control-prev,
+    .carousel .carousel-control-next {
+        opacity: 0;
+    }
+}
+
+.detail-menu-contenu {
+    max-width: 48rem;
+    margin: 0 auto;
+}
+
+// Page d'un menu, informations : côte à côte entre deux traits caramel, deux par ligne sur mobile
+.detail-menu-infos {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 1.5rem 0;
+    padding: 1rem 0;
+    border-top: 1px solid $marque-accent;
+    text-align: center;
+}
+
+.detail-menu-infos li {
+    flex: 1 1 50%;
+    padding: 0.5rem;
+    color: $neutre-texte-secondaire;
+
+    @include media-breakpoint-up(lg) {
+        flex: 1;
+    }
+}
+
+// Page d'un menu, informations : le chiffre en grand, au-dessus de son texte
+.detail-menu-infos strong {
+    display: block;
+    font-size: 1.5rem;
+    color: $marque-principale;
+}
+
+// Page d'un menu, titres : centrés entre deux traits caramel
+.titre-trait {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem 0 1rem;
+}
+
+.titre-trait::before,
+.titre-trait::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: $marque-accent;
 }

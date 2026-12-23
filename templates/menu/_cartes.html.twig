@@ -21,7 +21,7 @@
                 <h2 class="h3">{{ menu.titre }}</h2>
                 <p class="carte-menu-description">{{ menu.description }}</p>
                 <p>À partir de {{ menu.nombrePersonneMinimum }} personnes - {{ menu.prixMinimum|number_format(2, ',', ' ') }}&nbsp;€</p>
-                <a href="#" class="btn btn-primary w-100">Voir le menu<span class="visually-hidden">: {{ menu.titre }}</span></a>
+                <a href="{{ path('app_menu_detail', {id: menu.id}) }}" class="btn btn-primary w-100">Voir le menu<span class="visually-hidden">: {{ menu.titre }}</span></a>
             </div>
         </article>
     </div>

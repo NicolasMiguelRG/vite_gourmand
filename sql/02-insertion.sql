@@ -54,7 +54,7 @@ INSERT INTO menu (titre, description, conditions, nombre_personne_minimum, prix_
 
 INSERT INTO photo (chemin_fichier, texte_alternatif, est_principale, menu_id) VALUES
     ('menu-noel-traditionnel-1.jpg', 'Courges rôties farcies aux céréales sur un plat de service', TRUE, 1),
-    ('menu-noel-traditionnel-2.jpg', 'Part de bûche glacée sur une assiette', FALSE, 1),
+    ('menu-noel-traditionnel-2.jpg', 'Table de Noël dressée avec assiettes noires, bougies et guirlandes lumineuses', FALSE, 1),
     ('reveillon-de-noel.jpg', 'Volaille rôtie aux herbes entourée de pommes de terre dorées', TRUE, 2),
     ('noel-en-famille.jpg', 'Table de fête dressée pour un repas de Noël en famille', TRUE, 3),
     ('brunch-de-paques.jpg', 'Table de brunch de Pâques avec gâteau au sucre glace, salade, raisin et œufs en chocolat', TRUE, 4),
@@ -64,7 +64,7 @@ INSERT INTO photo (chemin_fichier, texte_alternatif, est_principale, menu_id) VA
 INSERT INTO plat (nom, categorie, chemin_photo, texte_alternatif_photo, description_materiel) VALUES
     ('Velouté de potimarron', 'entrée', NULL, NULL, NULL),
     ('Courges rôties aux céréales', 'plat', NULL, NULL, NULL),
-    ('Bûche glacée', 'dessert', 'buche-glacee.jpg', 'Bûche glacée décorée de fruits rouges', NULL),
+    ('Bûche glacée', 'dessert', 'buche-glacee.jpg', 'Bûche au chocolat décorée de biscuits en forme de bonhomme et de rennes', NULL),
     ('Saumon fumé et blinis', 'entrée', NULL, NULL, NULL),
     ('Volaille rôtie aux herbes', 'plat', NULL, NULL, NULL),
     ('Filet de bœuf en croûte d''épices', 'plat', NULL, NULL, NULL),
@@ -100,7 +100,7 @@ INSERT INTO adapte (menu_id, regime_id) VALUES
 INSERT INTO contient (plat_id, allergene_id) VALUES
     (1, 7), (1, 9),
     (2, 1), (2, 8),
-    (3, 3), (3, 7),
+    (3, 1), (3, 3), (3, 7), (3, 8),
     (4, 1), (4, 3), (4, 4), (4, 7),
     (6, 1), (6, 10),
     (7, 10),

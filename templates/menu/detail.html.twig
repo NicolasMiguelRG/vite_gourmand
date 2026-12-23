@@ -1,0 +1,116 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ menu.titre }} - Vite & Gourmand{% endblock %}
+
+{% block body %}
+
+    <div class="container-lg py-5">
+        {# Carrousel des photos du menu : il commence par la photo principale #}
+        <div id="galerie-menu" class="carousel slide carousel-fade">
+            <div class="carousel-inner">
+                {% for photo in menu.photos %}
+                    <div class="carousel-item {% if photo.estPrincipale %}active{% endif %}">
+                        <img src="{{ asset('uploads/menus/' ~ photo.cheminFichier) }}" alt="{{ photo.texteAlternatif }}" class="detail-menu-photo">
+                    </div>
+                {% endfor %}
+            </div>
+
+            {# Flèches : seulement si le menu a plusieurs photos #}
+            {% if menu.photos|length > 1 %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#galerie-menu" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Photo précédente</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#galerie-menu" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Photo suivante</span>
+                </button>
+            {% endif %}
+        </div>
+        <div class="detail-menu-contenu">
+            {# Étiquettes : épuisé si le stock est à 0 (RG-06), thème, régimes #}
+            <ul class="etiquettes justify-content-center">
+                {% if menu.stock === 0 %}
+                    <li class="etiquette etiquette-epuise">Épuisé</li>
+                {% endif %}
+                <li class="etiquette">{{ menu.theme.libelle }}</li>
+                                
+                {% for regime in menu.regimes %}
+                    <li class="etiquette">{{ regime.libelle }}</li>
+                {% endfor %}
+            </ul>  
+            <h1 class="text-center">{{ menu.titre }} </h1>
+
+            {# Description et informations du menu #}
+            <p class="text-center">{{ menu.description }}</p>
+            <ul class="detail-menu-infos">
+                <li><strong>{{ menu.nombrePersonneMinimum }}</strong> personnes minimum</li>
+                <li><strong>{{ menu.prixMinimum|number_format(2, ',', ' ') }}&nbsp;€</strong> pour {{ menu.nombrePersonneMinimum }} personnes</li>
+                <li><strong>{{ menu.delaiMinimumJours }} jours</strong> avant la prestation</li>
+                {% if menu.stock > 0 %}
+                    <li><strong>{{ menu.stock }}</strong> commandes possibles</li>
+                {% endif %}
+            </ul>
+            {# Plats des menus et leur détails #}
+            {% for categorie, titre in {'entrée': 'Entrées', 'plat': 'Plats', 'dessert': 'Desserts'} %}
+                <section>
+                    <h2 class="titre-trait">{{ titre }}</h2>
+                    {% for plat in menu.plats|filter(p => p.categorie === categorie) %}
+                        {# Photo au-dessus du nom, seulement si le plat en a une #}
+                        <article class="plat">
+                            {% if plat.cheminPhoto is not null %}
+                                <img src="{{ asset('uploads/plats/' ~ plat.cheminPhoto) }}" alt="{{ plat.texteAlternatifPhoto }}" class="plat-photo">
+                            {% endif %}
+                        
+                
+                            <div>
+                                <h3>{{ plat.nom }}</h3>
+                                <p class="plat-allergenes">
+                                    <strong>Allergènes :</strong>
+                                    {% if plat.allergenes is empty %}
+                                        Aucun allergène déclaré
+                                    {% else %}
+                                        {{ plat.allergenes|map(a => a.libelle)|join(', ') }}
+                                    {% endif %}                
+                                </p>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </section>
+            {% endfor %}
+
+            {# Conditions du menu, mises en évidence avant le bouton Commander #}
+            <section>
+                <h2 class="titre-trait">Conditions</h2>
+                <div class="alert alert-warning">
+                    <strong>Attention :</strong> {{ menu.conditions }}
+                </div>
+            </section>
+
+            {# Matériel prêté avec le menu ou l'un de ses plats (RG-31), et rappel de restitution (RG-24) #}
+            {% if menu.comprendMateriel %}
+                <section>
+                    <h2 class="titre-trait">Matériel prêté</h2>
+                    {% if menu.descriptionMateriel is not null %}
+                        <p class="text-center">{{ menu.descriptionMateriel }}</p>
+                    {% endif %}
+                    {% for plat in menu.plats %}
+                        {% if plat.descriptionMateriel is not null %}
+                            <p class="text-center">{{ plat.nom }} : {{ plat.descriptionMateriel }}</p>
+                        {% endif %}
+                    {% endfor %}
+                    <div class="alert alert-warning">
+                        <strong>Attention :</strong> ce matériel est à restituer sous 10 jours ouvrés après la livraison. Passé ce délai, 600&nbsp;€ de frais sont facturés. Voir les <a href="{{ path('app_cgv') }}#titre-materiel" class="alert-link">conditions générales de vente</a>.
+                    </div>
+                </section>
+            {% endif %}
+            {# Bouton Commander : désactivé si le menu est épuisé (RG-06) #}
+            {% if menu.stock === 0 %}
+                <button type="button" class="btn btn-primary w-100" disabled>Commander</button>
+                <p class="mt-2 text-center">Ce menu est épuisé : il ne peut plus être commandé pour le moment.</p>
+            {% else %}
+                <a href="#" class="btn btn-primary w-100">Commander</a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
