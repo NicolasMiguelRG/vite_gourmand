@@ -89,7 +89,7 @@ final class MenuController extends AbstractController
     #[Route('/menus/{id}', name: 'app_menu_detail')]
     public function detail(Menu $menu): Response
     {
-        // Un brouillon ou un menu non archivé ne doit pas être visible, même en tapant son adresse
+        // Un brouillon ou un menu archivé ne doit pas être visible, même en tapant son adresse
         if ($menu->getStatut() !== 'publié') {
             throw $this->createNotFoundException('Ce menu n\'est pas disponible.');
         }

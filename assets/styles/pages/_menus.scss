@@ -119,19 +119,21 @@
     margin-bottom: 0;
 }
 
-// Carrousel, flèches : visibles au survol de la photo et au clavier
-.carousel:hover .carousel-control-prev,
-.carousel:hover .carousel-control-next {
+// Carrousel, flèches : rond chocolat, pour rester lisibles sur toutes les photos
+.carousel-control-prev,
+.carousel-control-next {
     opacity: 1;
 }
 
-
-.carousel:focus-within .carousel-control-prev,
-.carousel:focus-within .carousel-control-next {
-    opacity: 1;
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    padding: 1.5rem;
+    background-color: $marque-chocolat;
+    background-size: 50%;
+    border-radius: 50%;
 }
 
-// Carousel, flèches caché seulement si l'appreil a une souris 
+// Carrousel, flèches : cachées seulement si l'appareil a une souris
 @media (hover: hover) {
 
     .carousel .carousel-control-prev,
@@ -140,6 +142,7 @@
     }
 }
 
+// Page d'un menu, contenu : colonne étroite, centrée sous la photo
 .detail-menu-contenu {
     max-width: 48rem;
     margin: 0 auto;
