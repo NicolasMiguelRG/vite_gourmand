@@ -116,6 +116,7 @@ vite_gourmand/
 ├── src/
 │   ├── Command/           ← commandes console (ex. app:nosql:resynchroniser)
 │   ├── Controller/        ← contrôleurs : reçoivent la requête et renvoient la page
+│   ├── Dto/               ← données d'un formulaire qui ne sont pas enregistrées en base (ex. contact)
 │   ├── Entity/            ← entités Doctrine (tables de la base)
 │   ├── Form/              ← formulaires Symfony : champs, types et libellés
 │   ├── Repository/        ← requêtes vers la base
