@@ -1,5 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
+    # Affiche tous les formulaires Symfony avec les classes de Bootstrap 5
+    form_themes: ['bootstrap_5_layout.html.twig']
 
 when@test:
     twig:

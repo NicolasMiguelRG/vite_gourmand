@@ -1,0 +1,45 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Contact - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5">
+        <h1>Nous contacter</h1>
+        {# Messages de confirmation ou d'erreur, affichés une seule fois #}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+        <p>Une question sur nos menus ou votre événement ? Écrivez-nous, nous vous répondrons par mail.</p>
+        <p>Tous les champs sont obligatoires.</p>
+        <div class="row g-4">
+            {# Encadré : en premier sur mobile, à droite sur ordinateur #}
+            <div class="col-lg-4 order-lg-last">
+                <aside class="encadre-information">
+                    <p><strong>Bon à savoir :</strong></p>
+                    <p>Pour un événement, précisez la date, le lieu et le nombre de personnes. Nous pourrons vous répondre plus précisément.</p>
+                </aside>
+            </div>
+
+            {# Formulaire de contact #}
+            <div class="col-lg-8">
+                <div class="carte-formulaire">
+                    {{ form_start(formulaire, {'attr': {'novalidate': 'novalidate'}}) }}
+                        {# Erreurs qui concernent tout le formulaire #}
+                        {{ form_errors(formulaire) }}
+                        {{ form_row(formulaire.titre) }}
+                        {# Description, avec son compteur de caractères #}
+                        <div data-controller="compteur" class="mb-3">
+                            {{ form_row(formulaire.description, {'row_attr': {'class': 'mb-1'}}) }}
+                            <p class="form-text text-end mb-0" data-compteur-target="affichage"></p>
+                        </div>
+                        {{ form_row(formulaire.email) }}
+                        {{ form_row(formulaire.siteWeb) }}
+                        <button type="submit" class="btn btn-primary">Envoyer</button>
+                    {{ form_end(formulaire) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

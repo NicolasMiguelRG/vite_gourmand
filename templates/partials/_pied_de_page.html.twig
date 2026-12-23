@@ -10,9 +10,9 @@
                         <dd>Fermé</dd>
                     {% else %}
                         <dd>{{ horaire.ouverture1|date('H:i') }} - {{ horaire.fermeture1|date('H:i') }}
-                        {% if horaire.ouverture2 is not null %}
-                             · {{ horaire.ouverture2|date('H:i') }} - {{ horaire.fermeture2|date('H:i') }}
-                        {% endif %}
+                            {% if horaire.ouverture2 is not null %}
+                                · {{ horaire.ouverture2|date('H:i') }} - {{ horaire.fermeture2|date('H:i') }}
+                            {% endif %}
                         </dd>
                     {% endif %}
                 {% endfor %}         
@@ -21,7 +21,7 @@
 
         <div class="col-lg-4 order-lg-last align-self-lg-center text-lg-end">   
             <ul class="list-unstyled mb-0">
-                <li><a href="#">Contact</a></li>
+                <li><a href="{{ path('app_contact') }}">Contact</a></li>
                 <li><a href="{{ path('app_mentions_legales') }}">Mentions légales</a></li>
                 <li><a href="{{ path('app_cgv') }}">CGV</a></li>
             </ul>
