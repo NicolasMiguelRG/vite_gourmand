@@ -29,7 +29,11 @@
                         {# Erreurs qui concernent tout le formulaire #}
                         {{ form_errors(formulaire) }}
                         {{ form_row(formulaire.titre) }}
-                        {{ form_row(formulaire.description) }}
+                        {# Description, avec son compteur de caractères #}
+                        <div data-controller="compteur" class="mb-3">
+                            {{ form_row(formulaire.description, {'row_attr': {'class': 'mb-1'}}) }}
+                            <p class="form-text text-end mb-0" data-compteur-target="affichage"></p>
+                        </div>
                         {{ form_row(formulaire.email) }}
                         {{ form_row(formulaire.siteWeb) }}
                         <button type="submit" class="btn btn-primary">Envoyer</button>

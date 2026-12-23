@@ -117,6 +117,7 @@ vite_gourmand/
 │   ├── Command/           ← commandes console (ex. app:nosql:resynchroniser)
 │   ├── Controller/        ← contrôleurs : reçoivent la requête et renvoient la page
 │   ├── Entity/            ← entités Doctrine (tables de la base)
+│   ├── Form/              ← formulaires Symfony : champs, types et libellés
 │   ├── Repository/        ← requêtes vers la base
 │   ├── Service/           ← logique métier réutilisable (ex. synchronisation NoSQL)
 │   └── Twig/              ← fonctions ajoutées aux vues Twig (ex. horaires() pour le pied de page)

@@ -29,7 +29,11 @@ class ContactType extends AbstractType
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Description',
-                'attr' => ['rows' => 6],
+                'attr' => ['rows' => 6,
+                'maxlength' => 2000,
+                'data-compteur-target' => 'champ',
+                'data-action' => 'input->compteur#compter',
+                ],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Votre adresse mail',
