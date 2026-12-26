@@ -206,7 +206,7 @@ L'adresse mail avait le même mot de passe que l'accès SSH. Comme ce mot de pas
 
 **Envoi direct, sans file d'attente.** Le pack `webapp` de Symfony envoyait les mails par le composant Messenger, dans une file d'attente : un mail n'y part que si un programme (`messenger:consume`) tourne en permanence pour la vider. J'ai retiré cette règle dans `config/packages/messenger.yaml` : les mails partent pendant le traitement de la page. C'est proportionné au volume d'un traiteur (quelques dizaines de mails par jour au plus), et il n'y a aucun programme permanent à faire tourner, surveiller et relancer à chaque déploiement. En cas d'échec d'envoi, l'erreur est enregistrée dans le journal sans annuler l'action (voir `05-conception.md`). La file d'attente, avec renvoi automatique, reste une évolution possible (voir `02-cahier-des-charges.md`).
 
-**Limites assumées.** L'adresse `devnicolas@alwaysdata.net` est partagée avec mon portfolio, et le domaine `alwaysdata.net` avec les autres clients d'alwaysdata. Pour un vrai client, j'utiliserais une adresse sur son propre nom de domaine (par exemple `contact@vite-et-gourmand.fr`), authentifiée par SPF et DKIM. Aucune limite d'envoi n'est indiquée dans la documentation d'alwaysdata : à vérifier auprès du support si le volume augmente.
+**Limites assumées.** L'adresse `devnicolas@alwaysdata.net` est partagée avec mon portfolio, et le domaine `alwaysdata.net` avec les autres clients d'alwaysdata. Pour un vrai client, j'utiliserais une adresse sur son propre nom de domaine (par exemple `contact@vite-et-gourmand.fr`), authentifiée par SPF et DKIM. Aucune limite d'envoi n'est indiquée dans la documentation d'alwaysdata : à vérifier auprès du support si le volume augmente.  Le 26 décembre 2026, un mail de test du formulaire de contact de la production est arrivé dans les indésirables de Gmail. L'adresse d'expédition partagée peut en être une cause : un nom de domaine propre au client permettrait de construire sa propre réputation d'envoi.
 
 ### Nom de domaine
 
@@ -303,6 +303,41 @@ php bin/console security:hash-password
 Les `UPDATE` sont tapés dans la session MariaDB, et non dans une commande du terminal : les empreintes contiennent des `$`, que le terminal remplacerait. Vérification : les 5 empreintes sont différentes et aucune empreinte publique du jeu de données ne reste dans la base de production.
 
 La base de production a été remplie **avant** la première mise en production, pour que le site ne s'ouvre jamais sur une base vide. Si elle est réinitialisée un jour, il faut refaire ce remplacement, car `02-insertion.sql` contient les mots de passe publics. Un script dédié serait une amélioration.
+
+### Mettre à jour les données de la production
+
+La pipeline met à jour le code, jamais la base. Quand `sql/02-insertion.sql` change, je ne relance pas ce fichier sur la production : il est prévu pour une base vide, et il contient les mots de passe publics des comptes de démonstration. Je reporte seulement les lignes modifiées, avant de fusionner `dev` dans `main`.
+
+**1. Relever les changements**, sur mon poste :
+
+```bash
+git diff main dev -- sql/
+```
+
+**2. Sauvegarder la base de production**, en SSH :
+
+```bash
+umask 077
+mkdir -p ~/sauvegardes
+mysqldump --default-character-set=utf8mb4 --single-transaction -h mysql-devnicolas.alwaysdata.net -u devnicolas_prod -p devnicolas_vg_prod > ~/sauvegardes/vg-prod-avant-126.sql
+```
+
+Le nom du fichier contient le numéro de la carte GitHub. La sauvegarde contient les empreintes des mots de passe : elle est rangée hors des dossiers des sites, et `umask 077` la rend lisible par mon seul compte. `--single-transaction` évite de bloquer le site pendant la copie. Je vérifie que la dernière ligne du fichier commence par `-- Dump completed`.
+
+**3. Modifier les lignes dans une transaction**, dans la session MariaDB :
+
+```sql
+START TRANSACTION;
+UPDATE plat SET nom = 'Salade de jeunes pousses' WHERE plat_id = 7;
+SELECT plat_id, nom FROM plat WHERE plat_id = 7;
+COMMIT;
+```
+
+Chaque ligne est désignée par son numéro, que je vérifie avant avec un `SELECT`. Rien n'est définitif avant `COMMIT` : si le contrôle montre une erreur, `ROLLBACK` annule toute la transaction.
+
+**En préproduction**, les données sont seulement des exemples. Je supprime donc toutes les tables, puis je relance les étapes 4 et 5 de l'installation.
+
+J'ai suivi cette procédure le 26 décembre 2026 : les textes et les allergènes de plusieurs menus ont été mis à jour, sans toucher aux 5 comptes de production.
 
 ### Consulter les journaux
 
@@ -404,6 +439,8 @@ Après le déploiement de la production, le job `release` crée une release GitH
 - `gh release create … --generate-notes` rédige la release à partir des pull requests fusionnées depuis la précédente.
 
 La première mise en production, le 29 novembre 2026, a créé la release **v0.1** (socle du projet, jalons J0 à J3).
+
+La deuxième, le 26 décembre 2026, a créé la release **v0.2** : les pages publiques du site et les correctifs de sécurité de Symfony et de Twig. Après le déploiement, `composer audit`, lancé sur le serveur de production, n'a signalé aucune faille connue.
 
 ![Exécution du fichier deploiement.yml déclenchée par la fusion dans main (commit ec97b3f) : le job deployer réussit en 1 min 15 s, puis le job release, qui en dépend, réussit en 6 s ; statut Success, durée totale 1 min 26 s.](images/deploiement/pipeline-deploiement.png)
 
