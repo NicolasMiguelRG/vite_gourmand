@@ -1,0 +1,12 @@
+// Pages légales, blocs : fond clair, coins arrondis, même hauteur côte à côte
+.bloc-legal {
+    background-color: $neutre-surface;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    height: 100%;
+}
+
+// Pages légales, listes : pas de marge sous la dernière ligne du bloc
+.bloc-legal dl {
+    margin-bottom: 0;
+}

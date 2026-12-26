@@ -63,7 +63,7 @@ Une vue « Table » du tableau, filtrée sur le jalon J4, affiche toutes les use
 | J0 - Mise en place        | Dépôt, branches, tableau, documentation                     | 8 novembre  | 31 octobre  |
 | J1 - Analyse & conception | Cahier des charges, UML, MCD, choix techniques              | 15 novembre | 14 novembre |
 | J2 - Maquettes & charte   | Wireframes, mockups, palette, police                        | 22 novembre | 22 novembre |
-| J3 - Socle technique      | Environnement, bases de données, CI/CD, premier déploiement | 29 novembre |             |
+| J3 - Socle technique      | Environnement, bases de données, CI/CD, premier déploiement | 29 novembre | 5 décembre |
 | J4 - Fonctionnalités      | Développement par fonctionnalité complète                   | 27 décembre |             |
 | J5 - Finalisation         | RGAA, sécurité, tests, manuel, charte PDF, copie            | 1er janvier |             |
 
@@ -227,6 +227,78 @@ le plus chargé. J'ajuste donc le planning :
 
 Si le temps manque au J4, les cartes P1 et P2 seront reportées en premier, conformément
 à la règle de passage d'un jalon à l'autre.
+
+### J3 – Socle technique (cible : 29 novembre · réel : 5 décembre)
+
+**Ce qui a fonctionné**
+
+Onze des quatorze cartes du jalon étaient terminées le 29 novembre, jour de la date
+cible : l'environnement, les bases de données, l'hébergement, le CI/CD et la première
+mise en production (release v0.1) étaient en place. Ce résultat vient surtout du temps
+que j'y ai consacré : j'ai travaillé sur le projet du matin au soir, notamment le
+week-end des 28 et 29 novembre, en laissant de côté d'autres tâches personnelles.
+
+Le déplacement de l'environnement de développement dans WSL (#95), au début du jalon,
+a aussi fait gagner du temps sur toutes les cartes suivantes : l'affichage d'une page
+est passé de 3,4 secondes à 0,1 seconde, et les commandes comme les réponses du serveur
+sont devenues nettement plus rapides.
+
+**Difficultés**
+
+Je voulais au départ installer PHP directement sous Windows, l'environnement que je
+connais le mieux. Mais PHP 8.4, la version utilisée par l'hébergeur, y était bloqué par
+le Contrôle intelligent des applications. Plutôt que de désactiver cette protection,
+j'ai fait tourner PHP dans un conteneur Docker (#88), ce qui m'a obligé à apprendre un
+environnement moins familier, mais identique à celui de la production. Avec le recul,
+une fois le projet passé dans WSL, j'aurais pu installer PHP directement sous Linux sans
+conteneur. Je garde pourtant Docker : les versions sont fixées dans un fichier versionné,
+tout l'environnement démarre en une seule commande et il se reproduit à l'identique sur
+un autre poste.
+
+Les trois cartes de documentation du jalon (#73, #93 et #17) ont glissé d'une semaine :
+elles ont été terminées le 5 décembre au lieu du 29 novembre. En semaine, j'ai consacré
+mon temps à un autre projet personnel, et la rédaction reste le travail qui me demande
+le plus d'efforts.
+
+**Ajustements**
+
+- J'ai affiné tout le Backlog du J4 le 23 novembre, car les user stories avaient été
+  écrites le 8 novembre, avant le MCD, le diagramme de séquence, les choix techniques et
+  les maquettes. Je les ai toutes relues pour y reporter ces décisions (dépendances,
+  base NoSQL, maquettes) et fixer l'ordre de codage, sans changer le périmètre.
+- J'ai décidé de ne pas acheter de nom de domaine (#91), car l'énoncé ne l'exige pas :
+  le site est publié sur l'adresse fournie par alwaysdata, avec un chemin pour la
+  préproduction et un autre pour la production.
+- J'ai remplacé Brevo par le serveur SMTP d'alwaysdata pour l'envoi des mails (#92), car
+  sans nom de domaine, Brevo remplace l'adresse d'expédition par une des siennes, ce qui
+  augmente le risque que les mails arrivent dans les indésirables. Le SMTP d'alwaysdata
+  est inclus dans l'hébergement : c'est un service externe et un compte en moins.
+
+**Cartes ajoutées pendant le jalon**
+
+| Carte                                                         | Jalon   | Justification                                                                                                      |
+| ------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| #88 à #93 Environnement, base de données, hébergement, README | J3 · P0 | Créées au début du jalon pour compléter le socle technique ; #89 / #90 et #91 / #92 découpées pour rester de taille raisonnable. |
+| #95 Déplacer l'environnement de développement dans WSL        | J3 · P0 | Lenteur des fichiers partagés entre Windows et les conteneurs Docker, découverte pendant la #88.                     |
+| #112 Rédiger la rétrospective du J3                           | J3 · P1 | Bilan du jalon, comme la #74 pour le J1 et la #86 pour le J2.                                                       |
+
+**Pour la suite**
+
+Le J3 s'est terminé le 5 décembre, une semaine après sa date cible : les cartes de
+code ont été tenues grâce à des journées entières consacrées au projet, mais les
+cartes de documentation ont glissé, car en semaine mon temps va à un autre projet.
+Le J4 commence donc avec une semaine de retard, pour la partie la plus chargée du
+projet (42 user stories, estimées entre 80 et 110 heures).
+
+Je garde pourtant les dates cibles fixées à la rétrospective du J2 :
+
+- le J4 reste au 27 décembre : ma première semaine de congés (21 au 27 décembre) me
+  permettra de travailler sur le projet du matin au soir, en plus des week-ends d'ici là ;
+- le J5 reste au 1er janvier, ce qui garde deux jours de marge avant le rendu du 3 janvier.
+
+Si le temps manque au J4, les cartes P1 et P2 (#31, #64, #65 et #68) seront reportées en
+premier, conformément à la règle de passage d'un jalon à l'autre. Comme la documentation
+a été mon point faible sur ce jalon, je prévoirai large pour la rédaction du J5.
 
 ## Sources
 

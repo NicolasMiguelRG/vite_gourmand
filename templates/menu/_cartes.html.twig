@@ -1,0 +1,35 @@
+{# Cartes des menus : incluses dans liste.html.twig, et renvoyées seules quand un filtre change #}
+{% for menu in menus %}
+    <div class="col-lg-4">
+        <article class="carte-menu">
+            {% for photo in menu.photos %}
+                {% if photo.estPrincipale %}
+                    <img src="{{ asset('uploads/menus/' ~ photo.cheminFichier) }}" alt="{{ photo.texteAlternatif }}">
+                {% endif %}
+            {% endfor %}
+            <div class="carte-menu-contenu">
+                <ul class="etiquettes">
+                    {% if menu.stock === 0 %}
+                        <li class="etiquette etiquette-epuise">Épuisé</li>
+                    {% endif %}
+                    <li class="etiquette">{{ menu.theme.libelle }}</li>
+                                
+                    {% for regime in menu.regimes %}
+                        <li class="etiquette">{{ regime.libelle }}</li>
+                    {% endfor %}
+                </ul>
+                <h2 class="h3">{{ menu.titre }}</h2>
+                <p class="carte-menu-description">{{ menu.description }}</p>
+                <p>À partir de {{ menu.nombrePersonneMinimum }} personnes - {{ menu.prixMinimum|number_format(2, ',', ' ') }}&nbsp;€</p>
+                <a href="{{ path('app_menu_detail', {id: menu.id}) }}" class="btn btn-primary w-100">Voir le menu<span class="visually-hidden">: {{ menu.titre }}</span></a>
+            </div>
+        </article>
+    </div>
+{% else %}
+    <div class="col-12">
+        <h2 class="h3">Aucun menu ne correspond à vos filtres</h2>
+        <p class="carte-menu-description">Essayez d'élargir la fourchette de prix ou de changer de thème</p>
+        <a href="{{ path('app_menus') }}" class="btn btn-outline-primary">Réinitialiser les filtres</a>
+    </div>
+
+{% endfor %}

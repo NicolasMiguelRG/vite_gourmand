@@ -1,0 +1,201 @@
+// Page des menus, carte : fond clair, coins arrondis, même hauteur sur une ligne 
+.carte-menu {
+    background-color: $neutre-surface;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+// Page des menus, photo : toute la largeur, hauteur fixe, recadrée sans déformation
+.carte-menu img {
+    width: 100%;
+    height: 12.5rem;
+    object-fit: cover;
+}
+
+// Page des menus, contenu sous la photo : marge intérieur de la charte
+.carte-menu-contenu {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+// Pages de menus, description : texte secondaire (mockups)
+.carte-menu-description {
+    color: $neutre-texte-secondaire;
+    flex: 1;
+}
+
+// Page des menus, formulaire de filtres : fond clair, coins arrondis, marge intérieur
+.formulaire-filtres {
+    background-color: $neutre-surface;
+    border-radius: 0.75rem;
+    padding: 1rem;
+}
+
+// Pages des menus, groupe Prix : contour fin, coins arrondis, espacé des autres filtres
+.groupe-prix {
+    border: 1px solid $neutre-bordure;
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin: 1rem 0;
+}
+
+// Page des menus, curseur à deux poignées : repère pour superposer les deux curseurs
+.curseur-double {
+    position: relative;
+    height: 1.5rem;
+}
+
+// Page des menus, curseur à deux poignées : les deux curseurs au même endroit
+.curseur-double .form-range {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+// Pages des menus, curseur à deux poignées : poignées cliquables (chrome, edge, safari)
+.curseur-double .form-range::-webkit-slider-thumb {
+    pointer-events: auto;
+}
+
+// Page des menus, curseur à deux poignées : poignées cliquables (Firefox)
+.curseur-double .form-range::-moz-range-thumb {
+    pointer-events: auto;
+}
+
+// Page des menus, curseur à deux poignées : barre caramel, derrière les poignées
+.curseur-double::before {
+    content: '';
+    position: absolute;
+    top: 0.625rem;
+    left: 0;
+    width: 100%;
+    height: 0.25rem;
+    // Caramel entre les deux poignées, sauge en dehors ; positions données par filtres_controller.js
+    background-image: linear-gradient(to right,
+            $marque-secondaire-fond var(--debut, 0%),
+            $marque-principale var(--debut, 0%) var(--fin, 100%),
+            $marque-secondaire-fond var(--fin, 100%));
+    border-radius: 999px;
+}
+
+// Page d'un menu, grande photo : toute la largeur, recadrée sans déformation, plus haute sur ordinateur
+.detail-menu-photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    margin-bottom: 1.5rem;
+
+    @include media-breakpoint-up(lg) {
+        height: 25rem;
+    }
+}
+
+// Page d'un menu, plat : écrit directement sur la page, centré comme sur une carte de restaurant
+.plat {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+// Page d'un menu, photo d'un plat : au-dessus du texte, taille fixe, recadrée sans déformation
+.plat-photo {
+    width: 100%;
+    max-width: 24rem;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+// Page d'un menu, allergènes : texte secondaire, sans marge en bas de la fiche
+.plat-allergenes {
+    color: $neutre-texte-secondaire;
+    margin-bottom: 0;
+}
+
+// Carrousel, flèches : rond chocolat, pour rester lisibles sur toutes les photos
+.carousel-control-prev,
+.carousel-control-next {
+    opacity: 1;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    padding: 1.5rem;
+    background-color: $marque-chocolat;
+    background-size: 50%;
+    border-radius: 50%;
+}
+
+// Carrousel, flèches : cachées seulement si l'appareil a une souris
+@media (hover: hover) {
+
+    .carousel .carousel-control-prev,
+    .carousel .carousel-control-next {
+        opacity: 0;
+    }
+}
+
+// Carrousel, flèches : visibles au survol de la photo et au clavier
+.carousel:hover .carousel-control-prev,
+.carousel:hover .carousel-control-next,
+.carousel:focus-within .carousel-control-prev,
+.carousel:focus-within .carousel-control-next {
+    opacity: 1;
+}
+
+// Page d'un menu, contenu : colonne étroite, centrée sous la photo
+.detail-menu-contenu {
+    max-width: 48rem;
+    margin: 0 auto;
+}
+
+// Page d'un menu, informations : côte à côte entre deux traits caramel, deux par ligne sur mobile
+.detail-menu-infos {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 1.5rem 0;
+    padding: 1rem 0;
+    border-top: 1px solid $marque-accent;
+    text-align: center;
+}
+
+.detail-menu-infos li {
+    flex: 1 1 50%;
+    padding: 0.5rem;
+    color: $neutre-texte-secondaire;
+
+    @include media-breakpoint-up(lg) {
+        flex: 1;
+    }
+}
+
+// Page d'un menu, informations : le chiffre en grand, au-dessus de son texte
+.detail-menu-infos strong {
+    display: block;
+    font-size: 1.5rem;
+    color: $marque-principale;
+}
+
+// Page d'un menu, titres : centrés entre deux traits caramel
+.titre-trait {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem 0 1rem;
+}
+
+.titre-trait::before,
+.titre-trait::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: $marque-accent;
+}
