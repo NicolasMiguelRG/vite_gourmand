@@ -12,14 +12,18 @@ use App\Form\InscriptionType;
 use App\Repository\RoleRepository;
 use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\MailerInterface;
 
 final class InscriptionController extends AbstractController
 {
     #[Route('/inscription', name: 'app_inscription')]
-    public function inscrire(Request $request, UserPasswordHasherInterface $hacheur, RoleRepository $roleRepository, EntityManagerInterface $entityManager, UtilisateurRepository $utilisateurRepository, RateLimiterFactoryInterface $inscriptionLimiter): Response
+    public function inscrire(Request $request, UserPasswordHasherInterface $hacheur, RoleRepository $roleRepository, EntityManagerInterface $entityManager, UtilisateurRepository $utilisateurRepository, RateLimiterFactoryInterface $inscriptionLimiter, MailerInterface $mailer, LoggerInterface $logErreur): Response
     {
 
 
@@ -66,6 +70,34 @@ final class InscriptionController extends AbstractController
                 // Enregistre le compte en base
                 $entityManager->persist($utilisateur);
                 $entityManager->flush();
+
+                // Compte créé : on prépare le mail de bienvenue
+                $mail = (new TemplatedEmail())
+                    ->to($utilisateur->getEmail())
+                    ->subject('Bienvenue chez Vite & Gourmand')
+                    ->textTemplate('mails/bienvenue.txt.twig')
+                    ->context(['compte' => $utilisateur]);
+            } else {
+                // adresse mail déjà utilisé : on prévient seulement le titulaire
+                $mail = (new TemplatedEmail())
+                    ->to($compteExistant->getEmail())
+                    ->subject('Vous avez déjà un compte - Vite & Gourmand')
+                    ->textTemplate('mails/deja_inscrit.txt.twig')
+                    ->context(['compte' => $compteExistant]);
+
+                // Mail non envoyé : le compte reste créé, l'échec est noté dans le journal
+            }
+
+            // Numéro de compte concerné : le compte existant, sinon le nouveau
+            $compteId = ($compteExistant ?? $utilisateur)->getId();
+
+            try {
+                $mailer->send($mail);
+            } catch (TransportExceptionInterface $e) {
+                $logErreur->error('Inscription : échec de l\'envoi du mail.', [
+                    'utilisateur_id' => $compteId,
+                    'erreur' => $e->getMessage(),
+                ]);
             }
 
             $this->addFlash('success', 'Vous allez recevoir un mail. Suivez ses instructions pour continuer.');
