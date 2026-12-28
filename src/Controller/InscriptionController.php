@@ -56,7 +56,8 @@ final class InscriptionController extends AbstractController
                 $utilisateur->setNom($inscription->nom);
                 $utilisateur->setPrenom($inscription->prenom);
                 $utilisateur->setEmail($inscription->email);
-                $utilisateur->setTelephone($inscription->telephone);
+                // Numéro enregistré sans espaces, quelle que soit la saisie
+                $utilisateur->setTelephone(str_replace(' ', '', $inscription->telephone));
                 $utilisateur->setAdresse($inscription->adresse);
                 $utilisateur->setCodePostal($inscription->codePostal);
                 $utilisateur->setVille($inscription->ville);
