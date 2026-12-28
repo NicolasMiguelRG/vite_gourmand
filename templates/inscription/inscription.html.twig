@@ -1,0 +1,51 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Inscription - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1>Créer un compte</h1>
+                <p>Tous les champs sont obligatoires.</p>
+
+                <div class="carte-formulaire">
+                    {{ form_start(formulaire, {'attr': {'novalidate': 'novalidate'}}) }}
+                        {{ form_errors(formulaire) }}
+
+                        <fieldset>
+                            <legend class="titre-trait h3 mt-0"> Vos coordonnées</legend>
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(formulaire.nom) }}</div>
+                                <div class="col-md-6">{{ form_row(formulaire.prenom) }}</div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(formulaire.telephone) }}</div>
+                                <div class="col-md-6">{{ form_row(formulaire.email) }}</div>
+                            </div>
+                        </fieldset>
+                        
+                        <fieldset>
+                            <legend class="titre-trait h3">Votre adresse</legend>
+                            {{ form_row(formulaire.adresse) }}
+
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(formulaire.ville) }}</div>
+                                <div class="col-md-6">{{ form_row(formulaire.codePostal) }}</div>
+                            </div>
+                        </fieldset>
+
+                    <fieldset>
+                        <legend class="titre-trait h3">Votre mot de passe</legend>
+                        {{ form_row(formulaire.motDePasse) }}
+                    </fieldset>
+
+                    <button type="submit" class="btn btn-primary">Créer mon compte</button>
+                    {{ form_end(formulaire) }}
+
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -5,3 +5,9 @@ framework:
             policy: 'sliding_window'
             limit: 5
             interval: '1 hour'
+
+        # Inscription : 5 tentatives par heure et par visiteur
+        inscription:
+          policy: 'sliding_window'
+          limit: 5
+          interval: '1 hour'

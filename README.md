@@ -116,13 +116,13 @@ vite_gourmand/
 ├── src/
 │   ├── Command/           ← commandes console (ex. app:nosql:resynchroniser)
 │   ├── Controller/        ← contrôleurs : reçoivent la requête et renvoient la page
-│   ├── Dto/               ← données d'un formulaire qui ne sont pas enregistrées en base (ex. contact)
+│   ├── Dto/               ← données saisies dans un formulaire, contrôlées avant d'être utilisées (ex. contact, inscription)
 │   ├── Entity/            ← entités Doctrine (tables de la base)
 │   ├── Form/              ← formulaires Symfony : champs, types et libellés
 │   ├── Repository/        ← requêtes vers la base
 │   ├── Service/           ← logique métier réutilisable (ex. synchronisation NoSQL)
 │   └── Twig/              ← fonctions ajoutées aux vues Twig (ex. horaires() pour le pied de page)
-├── templates/             ← vues Twig : base.html.twig, partials/ (navigation, pied de page), un dossier par page (ex. accueil/), pages d'erreur
+├── templates/             ← vues Twig : base.html.twig, partials/ (navigation, pied de page), un dossier par page (ex. accueil/), mails/ (textes des mails), pages d'erreur
 ├── tests/                 ← tests automatisés
 ├── translations/          ← traductions
 ├── compose.yaml           ← conteneurs Docker : PHP + Apache, MariaDB, MongoDB, Mailpit
