@@ -13,11 +13,13 @@ use App\Repository\RoleRepository;
 use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Form\FormError;
 
 final class InscriptionController extends AbstractController
 {
     #[Route('/inscription', name: 'app_inscription')]
-    public function inscrire(Request $request, UserPasswordHasherInterface $hacheur, RoleRepository $roleRepository, EntityManagerInterface $entityManager, UtilisateurRepository $utilisateurRepository): Response
+    public function inscrire(Request $request, UserPasswordHasherInterface $hacheur, RoleRepository $roleRepository, EntityManagerInterface $entityManager, UtilisateurRepository $utilisateurRepository, RateLimiterFactoryInterface $inscriptionLimiter): Response
     {
 
 
@@ -25,8 +27,22 @@ final class InscriptionController extends AbstractController
         $formulaire = $this->createForm(InscriptionType::class, $inscription);
         $formulaire->handleRequest($request);
 
+
+
         // Saisie envoyée et valide : on crée l'utilisateur
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+
+            // Limite de tentatives : freine la création de comptes par un robot
+            $limite = $inscriptionLimiter->create($request->getClientIp());
+
+            if (!$limite->consume()->isAccepted()) {
+                $formulaire->addError(new FormError('Erreur : vous avez fait trop de tentatives. Réessayez dans une heure.'));
+
+                return $this->render('inscription/inscription.html.twig', [
+                    'formulaire' => $formulaire,
+                ]);
+            }
+
             // Une adresse mail ne peut avoir qu'un seul compte (RG-08)
             $compteExistant = $utilisateurRepository->findOneBy(['email' => $inscription->email]);
 
@@ -51,6 +67,7 @@ final class InscriptionController extends AbstractController
                 $entityManager->persist($utilisateur);
                 $entityManager->flush();
             }
+
             $this->addFlash('success', 'Vous allez recevoir un mail. Suivez ses instructions pour continuer.');
 
             return $this->redirectToRoute('app_accueil');
