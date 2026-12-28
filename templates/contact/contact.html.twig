@@ -5,12 +5,6 @@
 {% block body %}
     <div class="container-lg py-5">
         <h1>Nous contacter</h1>
-        {# Messages de confirmation ou d'erreur, affichés une seule fois #}
-        {% for type, messages in app.flashes %}
-            {% for message in messages %}
-                <div class="alert alert-{{ type }}" role="status">{{ message }}</div>
-            {% endfor %}
-        {% endfor %}
         <p>Une question sur nos menus ou votre événement ? Écrivez-nous, nous vous répondrons par mail.</p>
         <p>Tous les champs sont obligatoires.</p>
         <div class="row g-4">
