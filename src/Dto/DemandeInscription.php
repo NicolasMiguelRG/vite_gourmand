@@ -2,7 +2,7 @@
 
 namespace App\Dto;
 
-use Symfony\Component\Validator\Constraints as Assert; 
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Contient les données du formulaire d'inscription
@@ -18,12 +18,12 @@ class DemandeInscription
     public ?string $prenom = null;
 
     #[Assert\NotBlank(message: 'Erreur : saisissez votre numéro de téléphone.')]
-    #[Assert\Regex(pattern: '/^0[1-9]( ?[0-9]{2}){4}$/', message: 'Erreur : ce numéro de téléphone n\'est pas valide. Exemple : 06 12 34 56 78' )]
+    #[Assert\Regex(pattern: '/^0[1-9]( ?[0-9]{2}){4}$/', message: 'Erreur : ce numéro de téléphone n\'est pas valide. Exemple : 06 12 34 56 78')]
     public ?string $telephone = null;
 
     #[Assert\NotBlank(message: 'Erreur : saisissez votre adresse mail.')]
     #[Assert\Length(max: 255, maxMessage: 'Erreur : l\'adresse mail ne doit pas dépasser {{ limit }} caractères.')]
-    #[Assert\Email(message: 'Erreur : cette adresse mail n\'est pas valide. Exemple : nom@exemple.fr')]
+    #[Assert\Email(mode: 'strict', message: 'Erreur : cette adresse mail n\'est pas valide. Exemple : nom@exemple.fr')]
     public ?string $email = null;
 
     #[Assert\NotBlank(message: 'Erreur : saisissez votre adresse.')]

@@ -20,8 +20,26 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 
+
+/**
+ * Gère la création d'un compte.
+ */
 final class InscriptionController extends AbstractController
 {
+    /**
+     * Affiche le formulaire d'inscription et traite son envoi.
+     *
+     * @param Request $request La requête, qui contient la saisie du visiteur
+     * @param UserPasswordHasherInterface $hacheur L'outil qui hache le mot de passe
+     * @param RoleRepository $roleRepository La lecture de la table des rôles
+     * @param EntityManagerInterface $entityManager L'enregistrement en base
+     * @param UtilisateurRepository $utilisateurRepository La lecture de la table des utilisateurs
+     * @param RateLimiterFactoryInterface $inscriptionLimiter La limite de tentatives par visiteur
+     * @param MailerInterface $mailer Le service d'envoi des mails
+     * @param LoggerInterface $logErreur Le journal des erreurs
+     *
+     * @return Response La page d'inscription, ou une redirection après l'envoi
+     */
     #[Route('/inscription', name: 'app_inscription')]
     public function inscrire(Request $request, UserPasswordHasherInterface $hacheur, RoleRepository $roleRepository, EntityManagerInterface $entityManager, UtilisateurRepository $utilisateurRepository, RateLimiterFactoryInterface $inscriptionLimiter, MailerInterface $mailer, LoggerInterface $logErreur): Response
     {
@@ -86,12 +104,13 @@ final class InscriptionController extends AbstractController
                     ->textTemplate('mails/deja_inscrit.txt.twig')
                     ->context(['compte' => $compteExistant]);
 
-                // Mail non envoyé : le compte reste créé, l'échec est noté dans le journal
+
             }
 
             // Numéro de compte concerné : le compte existant, sinon le nouveau
             $compteId = ($compteExistant ?? $utilisateur)->getId();
 
+            // Mail non envoyé : le compte reste créé, l'échec est noté dans le journal
             try {
                 $mailer->send($mail);
             } catch (TransportExceptionInterface $e) {
