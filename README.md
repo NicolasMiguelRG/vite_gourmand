@@ -120,11 +120,12 @@ vite_gourmand/
 │   ├── Entity/            ← entités Doctrine (tables de la base)
 │   ├── Form/              ← formulaires Symfony : champs, types et libellés
 │   ├── Repository/        ← requêtes vers la base
+│   ├── Security/           ← vérifications faites à la connexion (ex. compte désactivé)
 │   ├── Service/           ← logique métier réutilisable (ex. synchronisation NoSQL)
 │   └── Twig/              ← fonctions ajoutées aux vues Twig (ex. horaires() pour le pied de page)
 ├── templates/             ← vues Twig : base.html.twig, partials/ (navigation, pied de page), un dossier par page (ex. accueil/), mails/ (textes des mails), pages d'erreur
 ├── tests/                 ← tests automatisés
-├── translations/          ← traductions
+├── translations/          ← traductions et textes remplaçant ceux de Symfony (ex. message d'erreur de connexion)
 ├── compose.yaml           ← conteneurs Docker : PHP + Apache, MariaDB, MongoDB, Mailpit
 └── README.md
 ```

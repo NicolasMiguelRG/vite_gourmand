@@ -1,0 +1,2 @@
+# Messages de connexion, à la place de ceux de Symfony
+'Invalid credentials.': 'Identifiants incorrects. Vérifiez votre adresse mail et votre mot de passe.'
