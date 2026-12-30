@@ -6,6 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 
 class ConnexionController extends AbstractController
 {
@@ -34,6 +35,7 @@ class ConnexionController extends AbstractController
         return $this->render('connexion/login.html.twig', [
             'last_username' => $lastUsername,
             'error' => $error,
+            'compte_non_confirme' => $error instanceof CustomUserMessageAccountStatusException,
         ]);
     }
 

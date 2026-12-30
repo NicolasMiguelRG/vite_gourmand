@@ -131,6 +131,12 @@ $h3-font-size: 1.25rem;
     border-width: 2px;
 }
 
+// Champs au clavier : la page descend assez pour ne pas couper le champ actif
+.form-control,
+.form-select {
+    scroll-margin-block: 8rem;
+}
+
 // Carte d'un formulaire : fond clair et coins arrondis
 .carte-formulaire {
     background-color: $neutre-surface;

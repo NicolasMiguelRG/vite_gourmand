@@ -19,6 +19,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use App\Service\GestionJetons;
 
 
 /**
@@ -37,13 +38,21 @@ final class InscriptionController extends AbstractController
      * @param RateLimiterFactoryInterface $inscriptionLimiter La limite de tentatives par visiteur
      * @param MailerInterface $mailer Le service d'envoi des mails
      * @param LoggerInterface $logErreur Le journal des erreurs
+     * @param GestionJetons $gestionJetons La création du lien de confirmation
      *
      * @return Response La page d'inscription, ou une redirection après l'envoi
      */
     #[Route('/inscription', name: 'app_inscription')]
-    public function inscrire(Request $request, UserPasswordHasherInterface $hacheur, RoleRepository $roleRepository, EntityManagerInterface $entityManager, UtilisateurRepository $utilisateurRepository, RateLimiterFactoryInterface $inscriptionLimiter, MailerInterface $mailer, LoggerInterface $logErreur): Response
-    {
-
+    public function inscrire(Request $request,
+        UserPasswordHasherInterface $hacheur,
+        RoleRepository $roleRepository,
+        EntityManagerInterface $entityManager,
+        UtilisateurRepository $utilisateurRepository,
+        RateLimiterFactoryInterface $inscriptionLimiter,
+        MailerInterface $mailer,
+        LoggerInterface $logErreur,
+        GestionJetons $gestionJetons
+        ): Response {
 
         $inscription = new DemandeInscription();
         $formulaire = $this->createForm(InscriptionType::class, $inscription);
@@ -90,12 +99,15 @@ final class InscriptionController extends AbstractController
                 $entityManager->persist($utilisateur);
                 $entityManager->flush();
 
+                // Lien de confirmation, valable 24 heures (RG-33)
+                $code = $gestionJetons->creer($utilisateur, 'confirmation', '+24 hours');
+
                 // Compte créé : on prépare le mail de bienvenue
                 $mail = (new TemplatedEmail())
                     ->to($utilisateur->getEmail())
                     ->subject('Bienvenue chez Vite & Gourmand')
                     ->textTemplate('mails/bienvenue.txt.twig')
-                    ->context(['compte' => $utilisateur]);
+                    ->context(['compte' => $utilisateur, 'code' => $code]);
             } else {
                 // adresse mail déjà utilisé : on prévient seulement le titulaire
                 $mail = (new TemplatedEmail())
