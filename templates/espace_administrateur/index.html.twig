@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace administrateur - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5">
+        <h1>Bonjour {{ app.user.prenom }}</h1>
+        <p>Bienvenue dans l'espace administrateur.</p>
+    </div>
+{% endblock %}
