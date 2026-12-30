@@ -28,7 +28,7 @@ class ConnexionController extends AbstractController
         // Erreur de la dernière tentative, s'il y en a une 
         $error = $authenticationUtils->getLastAuthenticationError();
 
-        // ADresse mail déjà saisie, pour ne pas la retaper
+        // Adresse mail déjà saisie, pour ne pas la retaper
         $lastUsername = $authenticationUtils->getLastUsername();
 
         return $this->render('connexion/login.html.twig', [
@@ -40,7 +40,7 @@ class ConnexionController extends AbstractController
     /**
      * Déclare l'adresse de déconnexion. Symfony l'intercepte et ferme la session : ce code n'est jamais exécuté. 
      * 
-     * @throws \LogicException Si la déconnexion n'est pas réglée sans security.yaml
+     * @throws \LogicException Si la déconnexion n'est pas réglée dans security.yaml
      */
     #[Route(path: '/deconnexion', name: 'app_deconnexion')]
     public function logout(): void

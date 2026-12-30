@@ -26,7 +26,7 @@ final class VerificateurCompte implements UserCheckerInterface
      * @param UserInterface $user Le compte qui se connecte
      * @param TokenInterface|null $token Les informations de la connexion en cours
      *
-     * @throws CustomUserMessageAccountStatusException Si le compte est désactivé
+     * @throws DisabledException Si le compte est désactivé
      */
     public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
     {
