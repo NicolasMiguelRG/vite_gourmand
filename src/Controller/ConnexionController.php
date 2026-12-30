@@ -35,6 +35,7 @@ class ConnexionController extends AbstractController
         return $this->render('connexion/login.html.twig', [
             'last_username' => $lastUsername,
             'error' => $error,
+            // Vrai si le compte attend sa confirmation : affiche le bouton de renvoi
             'compte_non_confirme' => $error instanceof CustomUserMessageAccountStatusException,
         ]);
     }
