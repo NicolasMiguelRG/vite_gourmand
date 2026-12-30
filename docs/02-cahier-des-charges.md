@@ -266,7 +266,7 @@ que j'ai faits lorsque l'expression du besoin était incomplète ou ambiguë. Il
 - **RG-10 bis** : À sa première connexion, l'employé doit remplacer le mot de passe provisoire par un mot de passe personnel, différent du mot de passe provisoire (interprétation).
 - **RG-11** : Un compte employé désactivé ne peut plus se connecter (p. 9). La désactivation ferme immédiatement ses sessions ouvertes ; un compte réactivé reçoit un nouveau mot de passe provisoire (interprétation).
 - **RG-12** : Il existe un seul compte administrateur, créé par le développeur ; aucun compte administrateur ne peut être créé depuis l'application (p. 9).
-- **RG-33** : Un compte créé par inscription n'est activé qu'après confirmation de l'adresse mail. Le lien de confirmation est à usage unique et à durée limitée (interprétation).
+- **RG-33** : Un compte créé par inscription n'est activé qu'après confirmation de l'adresse mail. Le lien de confirmation est à usage unique et valable 24 heures. Un nouveau lien peut être demandé depuis la page de connexion : il annule le précédent (interprétation).
 - **RG-34** : Le lien de réinitialisation du mot de passe est valable 1 heure et ne peut être utilisé qu'une seule fois (interprétation).
 
 ### Calcul du prix d'une commande
@@ -398,7 +398,7 @@ Chaque user story est une carte du tableau GitHub Projects ([Vite & Gourmand - E
 | #28   | Public         | Filtrer les menus                                                                           | P0       | M      |
 | #29   | Public         | Consulter le détail d'un menu                                                               | P0       | M      |
 | #30   | Public         | Créer un compte                                                                             | P0       | M      |
-| #31   | Public         | Confirmer son adresse mail                                                                  | P1       | S      |
+| #31   | Public         | Confirmer son adresse mail                                                                  | P0       | S      |
 | #32   | Public         | Se connecter                                                                                | P0       | M      |
 | #33   | Public         | Réinitialiser son mot de passe                                                              | P0       | M      |
 | #34   | Public         | Contacter l'entreprise                                                                      | P0       | S      |

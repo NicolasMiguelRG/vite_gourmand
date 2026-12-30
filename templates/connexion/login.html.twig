@@ -2,16 +2,34 @@
 
 {% block title %}Connexion - Vite & Gourmand{% endblock %}
 
+{# Bloc vidé : sur cette page, les messages s'affichent dans la carte #}
+{% block messages %}{% endblock %}
+
 {% block body %}
     <div class="container-lg py-5">
         <div class="row justify-content-center">
             <div class="col-md-8 col-lg-6">
                 <h1>Se connecter</h1>
                 <div class="carte-formulaire">
+                    {# Messages de confirmation ou d'erreur, affichés une seule fois #}
+                    {% for type, messages in app.flashes %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ type }}" role="status">{{ message }}</div>
+                        {% endfor %}
+                    {% endfor %}
+                    {# Erreur de la dernière tentative de connexion #}
+                    {% if error %}
+                        <div class="alert alert-danger" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                    {% endif %}
+
+                    {# Compte non confirmé : bouton pour recevoir un nouveau lien #}
+                    {% if compte_non_confirme %}
+                        <form method="post" action="{{ path('app_nouveau_lien') }}" class="mb-3">
+                            <input type="hidden" name="_token" value="{{ csrf_token('nouveau_lien') }}">
+                            <button class="btn btn-outline-primary" type="submit">Recevoir un nouveau lien</button>
+                        </form>
+                    {% endif %}
                     <form method="post">
-                        {% if error %}
-                            <div class="alert alert-danger" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                        {% endif %}
                         <div class="mb-3">
                             <label for="username" class="form-label">Adresse mail</label>
                             <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>

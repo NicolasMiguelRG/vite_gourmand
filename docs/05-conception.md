@@ -330,7 +330,7 @@ Les numéros de téléphone et les codes postaux sont de type AN : on ne fait au
 | `jeton_id`         | Identifiant du jeton                                             | N    | —      | Unique, attribué automatiquement         | —            |
 | `code`             | Empreinte du code contenu dans le lien (jamais le code en clair) | AN   | 255    | Obligatoire                              | RG-33, RG-34 |
 | `type`             | Usage du lien                                                    | AN   | 20     | confirmation / réinitialisation          | RG-33, RG-34 |
-| `date_expiration`  | Date et heure au-delà desquelles le lien ne fonctionne plus      | DH   | —      | Réinitialisation : 1 heure après l'envoi | RG-33, RG-34 |
+| `date_expiration`  | Date et heure au-delà desquelles le lien ne fonctionne plus      | DH   | —      | Confirmation : 24 heures après l'envoi ; réinitialisation : 1 heure | RG-33, RG-34 |
 | `date_utilisation` | Date et heure d'utilisation du lien                              | DH   | —      | Vide = pas encore utilisé ; usage unique | RG-33, RG-34 |
 
 **horaire**

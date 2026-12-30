@@ -1,0 +1,14 @@
+{# Nouveau lien de confirmation, demandé depuis la page de connexion #}
+Bonjour {{ compte.prenom }},
+
+Vous avez demandé un nouveau lien de confirmation pour votre compte Vite & Gourmand.
+
+Pour activer votre compte, cliquez sur ce lien :
+
+{{ url('app_confirmation', { code: code }) }}
+
+Ce lien est valable 24 heures et ne fonctionne qu'une seule fois. Il remplace le lien reçu précédemment.
+
+Si vous n'êtes pas à l'origine de cette demande, vous n'avez rien à faire.
+
+L'équipe Vite & Gourmand
