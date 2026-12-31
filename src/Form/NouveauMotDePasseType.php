@@ -23,11 +23,10 @@ class NouveauMotDePasseType extends AbstractType
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
                 'second_options' => [
-                    'label' => 'Confirmez le nouveau mot de apsse',
+                    'label' => 'Confirmez le nouveau mot de passe',
                     'attr' => ['autocomplete' => 'new-password']
                 ]
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
