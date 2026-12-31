@@ -86,7 +86,7 @@ l'administrateur peut le faire aussi.
 - Une fois connecté, lien « Mon espace » à la place de « Connexion » dans la barre de navigation
 - Bouton « Déconnexion » dans chaque espace
 - Mot de passe oublié : le visiteur saisit son adresse mail et reçoit un lien de réinitialisation par mail
-- Même message affiché après la demande, que le compte existe ou non ; aucun mail n'est envoyé si le compte n'existe pas
+- Même message affiché après la demande, que le compte existe ou non ; aucun mail n'est envoyé si le compte n'existe pas ou s'il est désactivé
 - Lien de réinitialisation à usage unique et à durée limitée
 - Nouveau mot de passe saisi deux fois, à l'identique
 - Mail informant l'utilisateur que son mot de passe a été modifié, sans le contenir
@@ -268,7 +268,7 @@ que j'ai faits lorsque l'expression du besoin était incomplète ou ambiguë. Il
 - **RG-11** : Un compte employé désactivé ne peut plus se connecter (p. 9). La désactivation ferme immédiatement ses sessions ouvertes ; un compte réactivé reçoit un nouveau mot de passe provisoire (interprétation).
 - **RG-12** : Il existe un seul compte administrateur, créé par le développeur ; aucun compte administrateur ne peut être créé depuis l'application (p. 9).
 - **RG-33** : Un compte créé par inscription n'est activé qu'après confirmation de l'adresse mail. Le lien de confirmation est à usage unique et valable 24 heures. Un nouveau lien peut être demandé depuis la page de connexion : il annule le précédent (interprétation).
-- **RG-34** : Le lien de réinitialisation du mot de passe est valable 1 heure et ne peut être utilisé qu'une seule fois (interprétation).
+- **RG-34** : Le lien de réinitialisation du mot de passe est valable 1 heure et ne peut être utilisé qu'une seule fois : il ne fonctionne plus dès que le mot de passe a été modifié. Une nouvelle demande annule le lien précédent (interprétation).
 
 ### Calcul du prix d'une commande
 
