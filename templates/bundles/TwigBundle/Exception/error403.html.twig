@@ -1,0 +1,11 @@
+{% extends "base.html.twig" %} 
+
+{% block title %}Accès refusé - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5 text-center">
+        <h1>Cette page est réservée !</h1>
+        <p>Votre compte ne permet pas d'accéder à cette page.</p>
+        <a href="{{ path('app_accueil') }}" class="btn btn-primary">Revenir à l'accueil</a>
+    </div>
+{% endblock %}

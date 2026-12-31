@@ -3,9 +3,9 @@
 {% block title %}Page introuvable - Vite & Gourmand{% endblock %}
 
 {% block body %}
-<div class="container">
-    <h1>Cette page s'est enfuie !</h1>
-    <p>La page que vous cherchez n'existe pas ou a été déplacée. Nos menus, eux, vous attendent toujours.</p>
-    <a href="{{ path('app_accueil') }}" class="btn btn-primary">Revenir à l'accueil</a>
-</div>
+    <div class="container-lg py-5 text-center">
+        <h1>Cette page s'est enfuie !</h1>
+        <p>La page que vous cherchez n'existe pas ou a été déplacée. Nos menus, eux, vous attendent toujours.</p>
+        <a href="{{ path('app_accueil') }}" class="btn btn-primary">Revenir à l'accueil</a>
+    </div>
 {% endblock %}
