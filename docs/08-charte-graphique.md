@@ -172,18 +172,18 @@ Un champ réunit toujours son libellé et sa zone de saisie, car l'un n'existe j
 - Libellé en `Commun/Texte`, **toujours visible au-dessus du champ**. Un texte d'exemple placé dans le champ disparaît dès qu'on commence à écrire ; il ne peut pas remplacer le libellé.
 - Zone de saisie : fond `Neutre/Surface`, contour `Neutre/Bordure` de 1 px, rayon de 8 px, 48 px de haut. Un exemple de saisie (« Ex : 12 ») s'affiche en `Neutre/Texte secondaire`, pour le distinguer d'une vraie valeur.
 - Aide éventuelle sous le champ, en `Commun/Petit texte` et `Neutre/Texte secondaire` (« Minimum : 6 personnes pour ce menu. »).
-- **En erreur** : contour `État/Erreur texte` de 2 px et message sous le champ. Le message commence par « Erreur : » et indique comment corriger (« Erreur : saisissez une adresse mail complète, par exemple nom@exemple.fr »). L'erreur n'est donc jamais signalée par la seule couleur.
+- **En erreur** : contour `État/Erreur texte` de 2 px et message sous le champ. Le message dit ce qui ne va pas ou comment corriger (« Saisissez votre nom. »). L'erreur n'est donc jamais signalée par la seule couleur.
 
 ### Alertes et encadré d'information
 
 | Composant           | Exemple                                                                                | Couleurs                        |
 | ------------------- | -------------------------------------------------------------------------------------- | ------------------------------- |
-| Alerte/Succès       | « Succès : votre commande a bien été enregistrée. »                                    | État/Succès                     |
-| Alerte/Erreur       | « Erreur : la commande n'a pas pu être enregistrée. Réessayez dans quelques minutes. » | État/Erreur                     |
+| Alerte/Succès       | « Votre commande a bien été enregistrée. »                                             | État/Succès                     |
+| Alerte/Erreur       | « La commande n'a pas pu être enregistrée. Réessayez dans quelques minutes. »          | État/Erreur                     |
 | Alerte/Attention    | « Attention : ce menu doit être commandé au moins 7 jours avant la prestation. »       | État/Alerte                     |
 | Encadré/Information | « Bon à savoir : −10 % sur le menu dès 11 personnes. »                                 | Marque/Secondaire fond et texte |
 
-Chaque message commence par son type (« Succès : », « Erreur : », « Attention : », « Bon à savoir : ») : le sens ne dépend pas de la couleur. L'encadré d'information a été ajouté pendant la réalisation des mockups. Il présente une information utile au client (réduction, frais de livraison), qui n'est ni une erreur ni un avertissement ; il reprend donc le vert sauge plutôt qu'une couleur d'état.
+Les messages de succès et d'erreur disent directement ce qui s'est passé, sans mot d'introduction : « Erreur : » alourdissait les pages sans rien apprendre de plus. « Attention : » et « Bon à savoir : » sont conservés. Le sens ne dépend donc jamais de la couleur seule. L'encadré d'information a été ajouté pendant la réalisation des mockups. Il présente une information utile au client (réduction, frais de livraison), qui n'est ni une erreur ni un avertissement ; il reprend donc le vert sauge plutôt qu'une couleur d'état.
 
 ### Cartes de menu
 
@@ -206,7 +206,8 @@ Le tableau de la planche représente la liste des commandes de l'espace employé
 La barre de navigation est présente sur toutes les pages. Elle a été précisée pendant la réalisation du gabarit du site, avec quelques animations choisies en voyant les pages construites.
 
 - **Barre** : fond `Marque/Chocolat`, logo en version fond foncé, liens en crème (8,55:1), non soulignés : le contexte de la barre suffit à les reconnaître. Sur ordinateur, le logo est à gauche et les liens à droite, alignés sur le contenu de la page.
-- **Ordre des liens** : Accueil, Menus, Contact, Connexion. Le lien du compte (Connexion, puis Déconnexion une fois connecté) est placé en dernier, à droite sur ordinateur, selon une convention courante.
+- **Ordre des liens** : Accueil, Menus, Contact, Connexion. Le lien du compte (Connexion, puis Mon espace une fois connecté) est placé en dernier, à droite sur ordinateur, selon une convention courante. « Mon espace » permet de revenir à son espace depuis toutes les pages.
+- **Déconnexion** : le bouton « Déconnexion » se trouve en bas de chaque espace (utilisateur, employé et administrateur). C'est un bouton secondaire, car se déconnecter n'est pas l'action principale de la page.
 - **Menu ouvert sur mobile** : panneau `Neutre/Surface` sur toute la largeur, liens en `Neutre/Texte` sur des zones de 48 px de haut, séparés par des traits fins `Neutre/Bordure`.
 - **Page en cours** : sur mobile, le lien est en gras avec une barre `Marque/Principale` de 4 px sur son bord gauche ; sur ordinateur, il est en gras et souligné d'un trait crème de 2 px. La page en cours ne se repère donc pas à la couleur seule.
 - **Survol** : au passage de la souris, un lien de la barre se souligne du même trait que la page en cours (2 px, à 6 px du texte), sur ordinateur comme dans le menu ouvert. Les liens n'étant pas soulignés au repos, ce trait confirme qu'ils sont cliquables, sans ajouter de nouvelle couleur. Sur un écran tactile, il n'y a pas de survol : l'effet n'apparaît pas.
@@ -257,7 +258,7 @@ L'extension ne mesure pas un texte posé sur un fond transparent, comme celui du
 
 **Autres règles appliquées dans toute la charte :**
 
-- une information n'est jamais transmise par la couleur seule : mots « Erreur : », « Succès : », « Attention : », « Épuisé » ; note des avis écrite (« 4/5 ») à côté des étoiles ; étapes de la commande indiquées par un texte (« Étape 1 sur 3 ») en plus de la barre de progression, dont les segments sont pleins ou vides ;
+- une information n'est jamais transmise par la couleur seule : messages de succès et d'erreur explicites ; mots « Attention : » et « Épuisé » ; note des avis écrite (« 4/5 ») à côté des étoiles ; étapes de la commande indiquées par un texte (« Étape 1 sur 3 ») en plus de la barre de progression, dont les segments sont pleins ou vides ;
 - liens soulignés dans le texte ;
 - libellés de champ toujours visibles ;
 - contour de focus visible sur tout élément cliquable ;

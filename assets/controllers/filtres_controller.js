@@ -26,7 +26,7 @@ export default class extends Controller {
 
         // SI le serveur répond par une erreur, on prévient le visiteur et on s'arrête là
         if (!reponse.ok) {
-            document.getElementById('liste-menus').textContent = 'Erreur : les menus n\'ont pas pu être chargés. Réessayez dans quelques minutes.';
+            document.getElementById('liste-menus').textContent = 'Les menus n\'ont pas pu être chargés. Réessayez dans quelques minutes.';
             return;
         }
 
