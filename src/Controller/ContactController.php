@@ -52,7 +52,7 @@ final class ContactController extends AbstractController
             $limite = $contactLimiter->create($request->getClientIp());
 
             if (!$limite->consume()->isAccepted()) {
-                $formulaire->addError(new FormError('Erreur : Vous avez envoyé trop de demandes. Réessayez dans une heure.'));
+                $formulaire->addError(new FormError('Vous avez envoyé trop de demandes. Réessayez dans une heure.'));
 
                 return $this->render('contact/contact.html.twig', [
                     'formulaire' => $formulaire,
@@ -75,7 +75,7 @@ final class ContactController extends AbstractController
             } catch (TransportExceptionInterface $e) {
 
                 $logErreur->error('Contact : échec de l\'envoi du mail.', ['erreur' => $e->getMessage()]);
-                $formulaire->addError(new FormError('Erreur : Votre demande n\'a pas pu être envoyée. Réessayez plus tard.'));
+                $formulaire->addError(new FormError('Votre demande n\'a pas pu être envoyée. Réessayez plus tard.'));
             }
         }
 

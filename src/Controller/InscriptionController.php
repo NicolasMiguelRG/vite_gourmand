@@ -67,7 +67,7 @@ final class InscriptionController extends AbstractController
             $limite = $inscriptionLimiter->create($request->getClientIp());
 
             if (!$limite->consume()->isAccepted()) {
-                $formulaire->addError(new FormError('Erreur : vous avez fait trop de tentatives. Réessayez dans une heure.'));
+                $formulaire->addError(new FormError('Vous avez fait trop de tentatives. Réessayez dans une heure.'));
 
                 return $this->render('inscription/inscription.html.twig', [
                     'formulaire' => $formulaire,

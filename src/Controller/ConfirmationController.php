@@ -42,7 +42,7 @@ final class ConfirmationController extends AbstractController
 
         //Jeton inconnu, déjà utilisé ou expiré
         if ($jeton === null) {
-            $this->addFlash('danger', 'Erreur : ce lien n\'est plus valable. Connectez-vous : si votre compte n\'est pas encore actif, vous pourrez recevoir un nouveau lien.');
+            $this->addFlash('danger', 'Ce lien n\'est plus valable. Connectez-vous : si votre compte n\'est pas encore actif, vous pourrez recevoir un nouveau lien.');
 
             return $this->redirectToRoute('app_connexion');
         }
@@ -92,7 +92,7 @@ final class ConfirmationController extends AbstractController
         $limite = $nouveauLienLimiter->create($request->getClientIp());
 
         if (!$limite->consume()->isAccepted()) {
-            $this->addFlash('danger', 'Erreur : vous avez fait trop de demandes. Réessayez dans une heure.');
+            $this->addFlash('danger', 'Vous avez fait trop de demandes. Réessayez dans une heure.');
             return $this->redirectToRoute('app_connexion');
         }
 

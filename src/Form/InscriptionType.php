@@ -47,7 +47,7 @@ class InscriptionType extends AbstractType
             ])
             ->add('motDePasse', RepeatedType::class, [
                 'type' => PasswordType::class,
-                'invalid_message' => 'Erreur : les deux mots de passe ne sont pas identiques.',
+                'invalid_message' => 'Les deux mots de passe ne sont pas identiques.',
                 'first_options' => [
                     'label' => 'Mot de passe',
                     'help' => 'Au moins 10 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.',

@@ -9,15 +9,15 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 class DemandeContact
 {
-    #[Assert\NotBlank(message: 'Erreur : indiquez le titre de votre demande.')]
-    #[Assert\Length(max: 150, maxMessage: 'Erreur : le titre ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'Indiquez le titre de votre demande.')]
+    #[Assert\Length(max: 150, maxMessage: 'Le titre ne doit pas dépasser {{ limit }} caractères.')]
     public ?string $titre = null;
 
-    #[Assert\NotBlank(message: 'Erreur : décrivez votre demande.')]
-    #[Assert\Length(max: 2000, maxMessage: 'Erreur : la description ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'Décrivez votre demande.')]
+    #[Assert\Length(max: 2000, maxMessage: 'La description ne doit pas dépasser {{ limit }} caractères.')]
     public ?string $description = null;
 
-    #[Assert\NotBlank(message: 'Erreur : indiquez votre adresse mail.')]
-    #[Assert\Email(mode: 'strict', message: 'Erreur : cette adresse mail n\'est pas valide. Exemple : nom@exemple.fr')]
+    #[Assert\NotBlank(message: 'Indiquez votre adresse mail.')]
+    #[Assert\Email(mode: 'strict', message: 'Cette adresse mail n\'est pas valide. Exemple : nom@exemple.fr')]
     public ?string $email = null;
 }
