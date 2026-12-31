@@ -83,7 +83,8 @@ l'administrateur peut le faire aussi.
 - Identifiants erronés : message générique, sans indiquer si l'adresse mail existe
 - Connexion impossible tant que l'adresse mail n'a pas été confirmée, avec un message invitant à cliquer sur le lien reçu
 - Nombre de tentatives de connexion limité
-- Bouton « Déconnexion » dans la barre de navigation
+- Une fois connecté, lien « Mon espace » à la place de « Connexion » dans la barre de navigation
+- Bouton « Déconnexion » dans chaque espace
 - Mot de passe oublié : le visiteur saisit son adresse mail et reçoit un lien de réinitialisation par mail
 - Même message affiché après la demande, que le compte existe ou non ; aucun mail n'est envoyé si le compte n'existe pas
 - Lien de réinitialisation à usage unique et à durée limitée
