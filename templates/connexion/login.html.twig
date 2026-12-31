@@ -9,7 +9,7 @@
     <div class="container-lg py-5">
         <div class="row justify-content-center">
             <div class="col-md-8 col-lg-6">
-                <h1>Se connecter</h1>
+                <h1 class="mb-3">Se connecter</h1>
                 <div class="carte-formulaire">
                     {# Messages de confirmation ou d'erreur, affichés une seule fois #}
                     {% for type, messages in app.flashes %}
@@ -38,6 +38,7 @@
                             <label for="password" class="form-label">Mot de passe</label>
                             <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+                            <p class="small text-end mt-2 mb-0"><a href="{{ path('app_mot_de_passe_oublie') }}">Mot de passe oublié ?</a></p>
                         </div>
                         <div class="mb-3">
                             <button class="btn btn-primary" type="submit">

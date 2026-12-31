@@ -42,6 +42,7 @@ final class ConfirmationController extends AbstractController
 
         //Jeton inconnu, déjà utilisé ou expiré
         if ($jeton === null) {
+            
             $this->addFlash('danger', 'Ce lien n\'est plus valable. Connectez-vous : si votre compte n\'est pas encore actif, vous pourrez recevoir un nouveau lien.');
 
             return $this->redirectToRoute('app_connexion');
