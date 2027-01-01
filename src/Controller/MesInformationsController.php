@@ -85,22 +85,30 @@ final class MesInformationsController extends AbstractController
                         ->textTemplate('mails/changement_email.txt.twig')
                         ->context(['compte' => $utilisateur, 'code' => $code]);
                 } else {
+                    $formulaire->get('email')->addError(new FormError('Ce changement est impossible avec cette adresse mail. Essayez avec une autre.'));
 
-                    $mail = (new TemplatedEmail())
-                        ->to($compteExistant->getEmail())
-                        ->subject('Vous avez déjà un compte - Vite & Gourmand')
-                        ->textTemplate('mails/email_deja_utilise.txt.twig')
-                        ->context(['compte' => $compteExistant]);
+                    return $this->render('mes_informations/index.html.twig', [
+                        'formulaire' => $formulaire,
+                    ]);
                 }
+
+                $alerte = (new TemplatedEmail())
+                    ->to($utilisateur->getEmail())
+                    ->subject('Changement d\'adresse mail demandé - Vite & Gourmand')
+                    ->textTemplate('mails/alerte_changement_email.txt.twig')
+                    ->context(['compte' => $utilisateur]);
 
                 try {
                     $mailer->send($mail);
+                    $mailer->send($alerte);
                 } catch (TransportExceptionInterface $e) {
-                    $logErreur->error('Changement d\'adresse mail : échech de l\'envoi du mail.', [
+                    $logErreur->error('Changement d\'adresse mail : échec de l\'envoi du mail.', [
                         'utilisateur_id' => $utilisateur->getId(),
                         'erreur' => $e->getMessage(),
                     ]);
                 }
+
+                $this->addFlash('warning', 'Cliquez sur le lien envoyé à votre nouveau adresse mail pour le confirmer. En attendant, votre adresse mail actuel reste actif.');
             }
 
             $utilisateur->setNom($informations->nom);
@@ -112,7 +120,10 @@ final class MesInformationsController extends AbstractController
 
             $entityManager->flush();
 
-            $this->addFlash('success', 'Vos informations ont été enregistrées.');
+            if ($utilisateur->getEmail() === $informations->email) {
+                $this->addFlash('success', 'Vos informations ont été enregistrées.');
+            }
+
 
             return $this->redirectToRoute('app_espace_informations');
         }
