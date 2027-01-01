@@ -329,9 +329,10 @@ Les numéros de téléphone et les codes postaux sont de type AN : on ne fait au
 | ------------------ | ---------------------------------------------------------------- | ---- | ------ | ---------------------------------------- | ------------ |
 | `jeton_id`         | Identifiant du jeton                                             | N    | —      | Unique, attribué automatiquement         | —            |
 | `code`             | Empreinte du code contenu dans le lien (jamais le code en clair) | AN   | 255    | Obligatoire                              | RG-33, RG-34 |
-| `type`             | Usage du lien                                                    | AN   | 20     | confirmation / réinitialisation          | RG-33, RG-34 |
-| `date_expiration`  | Date et heure au-delà desquelles le lien ne fonctionne plus      | DH   | —      | Confirmation : 24 heures après l'envoi ; réinitialisation : 1 heure | RG-33, RG-34 |
+| `type`             | Usage du lien                                                    | AN   | 20     | confirmation / réinitialisation / changement_email | RG-33, RG-34, RG-41 |
+| `date_expiration`  | Date et heure au-delà desquelles le lien ne fonctionne plus      | DH   | —      | Confirmation et changement d'adresse mail : 24 heures après l'envoi ; réinitialisation : 1 heure | RG-33, RG-34, RG-41 |
 | `date_utilisation` | Date et heure d'utilisation du lien                              | DH   | —      | Vide = pas encore utilisé ; usage unique | RG-33, RG-34 |
+| `nouvel_email`     | Nouvelle adresse mail à confirmer                                | AN   | 255    | Vide sauf pour un changement d'adresse mail | RG-41 |
 
 **horaire**
 
@@ -406,7 +407,7 @@ Pour chaque règle de gestion, la question posée est : que doit retenir l'appli
 | E7 | RG-29, RG-32 | Entité `PHOTO` ; `MENU (0,N) — illustre — (1,1) PHOTO` | Galerie d'images d'un menu, avec une photo principale et un texte alternatif. Un menu en brouillon peut n'avoir aucune photo |
 | E8 | RG-31 | Attribut `description_materiel` de `menu` et de `plat` | Description du matériel prêté ; vide s'il n'y en a pas. « Le menu comprend du matériel » est calculé, pas stocké |
 | E9 | RG-35 | Attributs `prix_menu`, `montant_reduction`, `prix_livraison`, `description_materiel_menu` de `commande` ; entité `PLAT_COMMANDE` ; `COMMANDE (1,N) — compose — (1,1) PLAT_COMMANDE` ; `PLAT_COMMANDE (0,N) — contient_fige — (0,N) ALLERGENE` | La commande garde ce que le client a validé, même si le menu ou un plat change ensuite. C'est une copie historique, pas une redondance : le prix actuel d'un menu et le prix accepté par le client ont le droit de différer. Le total se calcule à partir des montants figés. Les allergènes sont reliés directement, car leur liste réglementaire ne change pas |
-| E10 | RG-33, RG-34 | Entité `JETON` ; `UTILISATEUR (0,N) — recoit_jeton — (1,1) JETON` | Liens personnels envoyés par mail (confirmation de l'adresse, réinitialisation du mot de passe), avec leur empreinte, leur expiration et leur date d'utilisation (usage unique) |
+| E10 | RG-33, RG-34, RG-41 | Entité `JETON` ; `UTILISATEUR (0,N) — recoit_jeton — (1,1) JETON` | Liens personnels envoyés par mail (confirmation de l'adresse, réinitialisation du mot de passe, changement d'adresse mail), avec leur empreinte, leur expiration, leur date d'utilisation (usage unique) et, pour un changement, la nouvelle adresse à confirmer |
 | E11 | RG-10 bis, RG-11, RG-33 | Attributs `date_confirmation`, `mot_de_passe_provisoire`, `actif` de `utilisateur` | Compte confirmé ou non, mot de passe provisoire à changer, compte actif ou désactivé |
 
 ### Règles non exprimables par le modèle
@@ -420,7 +421,7 @@ Certaines règles ne peuvent pas être imposées par les cardinalités. Elles se
 - un avis n'est possible que sur une commande terminée (RG-26), avec une note de 1 à 5 (RG-27) ;
 - un menu a une seule photo principale, et au moins une photo pour être publié (RG-29) ;
 - les montants, quantités et délais sont positifs, et le nombre de personnes d'une commande respecte le minimum du menu ;
-- un jeton n'est valable qu'avant son expiration et s'il n'a pas encore été utilisé (RG-33, RG-34) ;
+- un jeton n'est valable qu'avant son expiration et s'il n'a pas encore été utilisé (RG-33, RG-34, RG-41) ;
 - l'adresse et le numéro de GSM sont obligatoires pour un client et absents pour un employé ;
 - il n'existe qu'un seul compte administrateur (RG-12).
 
@@ -442,7 +443,7 @@ theme (theme_id, libelle)
 regime (regime_id, libelle)
 allergene (allergene_id, libelle)
 utilisateur (utilisateur_id, nom, prenom, email, telephone, adresse, code_postal, ville, mot_de_passe_hache, date_confirmation, mot_de_passe_provisoire, actif, #role_id)
-jeton (jeton_id, code, type, date_expiration, date_utilisation, #utilisateur_id)
+jeton (jeton_id, code, type, date_expiration, date_utilisation, nouvel_email, #utilisateur_id)
 menu (menu_id, titre, description, conditions, nombre_personne_minimum, prix_minimum, stock, statut, delai_minimum_jours, description_materiel, #theme_id)
 photo (photo_id, chemin_fichier, texte_alternatif, est_principale, #menu_id)
 plat (plat_id, nom, categorie, chemin_photo, texte_alternatif_photo, description_materiel)

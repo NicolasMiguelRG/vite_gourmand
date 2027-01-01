@@ -22,7 +22,7 @@ compose, 1N COMMANDE, 11 PLAT_COMMANDE
 propose, 1N MENU, 0N PLAT
 :
 
-JETON: jeton_id, code, type, date_expiration, date_utilisation
+JETON: jeton_id, code, type, date_expiration, date_utilisation, nouvel_email
 recoit_jeton, 0N UTILISATEUR, 11 JETON
 UTILISATEUR: utilisateur_id, nom, prenom, email, telephone, adresse, code_postal, ville, mot_de_passe_hache, date_confirmation, mot_de_passe_provisoire, actif
 :
