@@ -4,46 +4,85 @@
 
 {% block body %}
     <div class="container-lg py-5">
-        <h1>Mes informations</h1>
+        <div class="bandeau-profil mb-4">
+            <div class="initiales" aria-hidden="true">{{ app.user.prenom|first|upper }}{{ app.user.nom|first|upper }}</div>
+            <div>
+                <h1 class="h2 mb-0">Mes informations</h1>
+                <p class="mb-0">{{ app.user.prenom }} {{ app.user.nom }}</p>
+            </div>
+        </div>
 
         {{ form_start(formulaire, {'attr': {'novalidate': 'novalidate'}}) }}
             {{ form_errors(formulaire) }}
 
             <div class="row g-4">
                 <div class="col-lg-6">
-                    <div class="carte-formulaire h-100">
-                        <fieldset>
-                            <legend class="titre-trait h3 mt-0">Vos coordonnées</legend>
+                    <div class="carte-formulaire carte-profil h-100" data-controller="carte">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h3 mb-0">Vos coordonnées</h2>
+                            {% include 'mes_informations/_boutons.html.twig' with { titre: 'vos coordonnées' } %}
+                        </div>
+
+                        <dl data-carte-target="lecture">
+                            <dt>Prénom</dt>
+                            <dd>{{ app.user.prenom }}</dd>
+                            <dt>Nom</dt>
+                            <dd>{{ app.user.nom }}</dd>
+                            <dt>Téléphone portable (GSM)</dt>
+                            <dd>{{ app.user.telephone }}</dd>
+                        </dl>
+
+                        <div data-carte-target="modification" hidden>
                             {{ form_row(formulaire.prenom) }}
                             {{ form_row(formulaire.nom) }}
                             {{ form_row(formulaire.telephone) }}
-                        </fieldset>
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="carte-formulaire h-100">
-                        <fieldset>
-                            <legend class="titre-trait h3 mt-0">Votre adresse</legend>
+                    <div class="carte-formulaire carte-profil h-100" data-controller="carte">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h3 mb-0">Votre adresse</h2>
+                            {% include 'mes_informations/_boutons.html.twig' with { titre: 'votre adresse' } %}
+                        </div>
+
+                        <dl data-carte-target="lecture">
+                            <dt>Numéro et rue</dt>
+                            <dd>{{ app.user.adresse }}</dd>
+                            <dt>Ville</dt>
+                            <dd>{{ app.user.ville }}</dd>
+                            <dt>Code postal</dt>
+                            <dd>{{ app.user.codePostal }}</dd>
+                        </dl>
+
+                        <div data-carte-target="modification" hidden>
                             {{ form_row(formulaire.adresse) }}
                             {{ form_row(formulaire.ville) }}
                             {{ form_row(formulaire.codePostal) }}
-                        </fieldset>
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="carte-formulaire h-100">
-                        <fieldset>
-                            <legend class="titre-trait h3 mt-0">Votre adresse mail</legend>
+                    <div class="carte-formulaire carte-profil h-100" data-controller="carte">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h3 mb-0">Votre adresse mail</h2>
+                            {% include 'mes_informations/_boutons.html.twig' with { titre: 'votre adresse mail' } %}
+                        </div>
+
+                        <dl data-carte-target="lecture">
+                            <dt>Adresse mail</dt>
+                            <dd>{{ app.user.email }}</dd>
+                        </dl>
+
+                        <div data-carte-target="modification" hidden>
                             {{ form_row(formulaire.email) }}
                             {{ form_row(formulaire.motDePasseActuel) }}
-                        </fieldset>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <button type="submit" class="btn btn-primary mt-4">Enregistrer</button>
         {{ form_end(formulaire) }}
     </div>
 {% endblock %}
