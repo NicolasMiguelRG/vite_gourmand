@@ -29,3 +29,9 @@ framework:
           policy: 'sliding_window'
           limit: 5
           interval: '1 hour'
+
+        # Changement de mot de passe : 5 essais par heure et par visiteur
+        changement_mot_de_passe:
+          policy: 'sliding_window'
+          limit: 5
+          interval: '1 hour'

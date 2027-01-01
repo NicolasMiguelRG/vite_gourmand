@@ -36,7 +36,10 @@
                         </div>
                         <div class="mb-3">
                             <label for="password" class="form-label">Mot de passe</label>
-                            <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
+                            <div class="champ-mot-de-passe" data-controller="oeil">
+                                <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required data-oeil-target="champ">
+                                {% include 'form/_oeil.html.twig' %}
+                            </div>
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
                             <p class="small text-end mt-2 mb-0"><a href="{{ path('app_mot_de_passe_oublie') }}">Mot de passe oublié ?</a></p>
                         </div>

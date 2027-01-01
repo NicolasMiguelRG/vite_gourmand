@@ -19,6 +19,8 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use App\Dto\ChangementMotDePasse;
+use App\Form\ChangementMotDePasseType;
 
 final class MesInformationsController extends AbstractController
 {
@@ -31,10 +33,10 @@ final class MesInformationsController extends AbstractController
      * @param UtilisateurRepository $utilisateurRepository La lecture de la table des utilisateurs
      * @param GestionJetons $gestionJetons La création du lien de confirmation
      * @param MailerInterface $mailer Le service d'envoi des mails
-     * @param LoggerInterface $logErreur Le journal des erreurs    
-     * @param RateLimiterFactoryInterface $changementEmailLimiter La limite de demandes par visiteur 
-     * 
-     * 
+     * @param LoggerInterface $logErreur Le journal des erreurs
+     * @param RateLimiterFactoryInterface $changementEmailLimiter La limite de demandes de changement d'adresse mail
+     * @param RateLimiterFactoryInterface $changementMotDePasseLimiter La limite d'essais de changement de mot de passe
+     *
      * @return Response La page « Mes informations », ou une redirection après l'enregistrement
      */
     #[Route('/espace/utilisateur/informations', name: 'app_espace_informations')]
@@ -47,8 +49,9 @@ final class MesInformationsController extends AbstractController
         MailerInterface $mailer,
         LoggerInterface $logErreur,
         RateLimiterFactoryInterface $changementEmailLimiter,
+        RateLimiterFactoryInterface $changementMotDePasseLimiter,
     ): Response {
-        /**@var Utilisateur $utilisateur */
+        /** @var Utilisateur $utilisateur */
         $utilisateur = $this->getUser();
 
         $informations = new ModificationInformations();
@@ -63,6 +66,10 @@ final class MesInformationsController extends AbstractController
         $formulaire = $this->createForm(ModificationInformationsType::class, $informations);
         $formulaire->handleRequest($request);
 
+        $changement = new ChangementMotDePasse();
+        $formulaireMotDePasse = $this->createForm(ChangementMotDePasseType::class, $changement);
+        $formulaireMotDePasse->handleRequest($request);
+
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
 
             if ($informations->email !== $utilisateur->getEmail()) {
@@ -74,6 +81,7 @@ final class MesInformationsController extends AbstractController
 
                     return $this->render('mes_informations/index.html.twig', [
                         'formulaire' => $formulaire,
+                        'formulaireMotDePasse' => $formulaireMotDePasse,
                     ]);
                 }
 
@@ -83,6 +91,7 @@ final class MesInformationsController extends AbstractController
 
                     return $this->render('mes_informations/index.html.twig', [
                         'formulaire' => $formulaire,
+                        'formulaireMotDePasse' => $formulaireMotDePasse,
                     ]);
                 }
 
@@ -102,6 +111,7 @@ final class MesInformationsController extends AbstractController
 
                     return $this->render('mes_informations/index.html.twig', [
                         'formulaire' => $formulaire,
+                        'formulaireMotDePasse' => $formulaireMotDePasse,
                     ]);
                 }
 
@@ -137,13 +147,49 @@ final class MesInformationsController extends AbstractController
                 $this->addFlash('success', 'Vos informations ont été enregistrées.');
             }
 
-
             return $this->redirectToRoute('app_espace_informations');
         }
 
+        if ($formulaireMotDePasse->isSubmitted() && $formulaireMotDePasse->isValid()) {
+
+            $limite = $changementMotDePasseLimiter->create($request->getClientIp());
+
+            if (!$limite->consume()->isAccepted()) {
+                $formulaireMotDePasse->get('motDePasseActuel')->addError(new FormError('Vous avez fait trop de tentatives. Réessayez dans une heure.'));
+            } elseif (!$hacheur->isPasswordValid($utilisateur, $changement->motDePasseActuel)) {
+                $formulaireMotDePasse->get('motDePasseActuel')->addError(new FormError('Le mot de passe actuel est incorrect.'));
+            } else {
+                $utilisateur->setPassword($hacheur->hashPassword($utilisateur, $changement->motDePasse));
+
+                // Annule une demande de changement d'adresse mail en attente
+                $gestionJetons->annuler($utilisateur, 'changement_email');
+
+                $entityManager->flush();
+
+                $mail = (new TemplatedEmail())
+                    ->to($utilisateur->getEmail())
+                    ->subject('Votre mot de passe a été modifié - Vite & Gourmand')
+                    ->textTemplate('mails/mot_de_passe_modifie.txt.twig')
+                    ->context(['compte' => $utilisateur]);
+
+                try {
+                    $mailer->send($mail);
+                } catch (TransportExceptionInterface $e) {
+                    $logErreur->error('Mot de passe modifié : échec de l\'envoi du mail.', [
+                        'utilisateur_id' => $utilisateur->getId(),
+                        'erreur' => $e->getMessage(),
+                    ]);
+                }
+
+                $this->addFlash('success', 'Votre mot de passe a été modifié.');
+
+                return $this->redirectToRoute('app_espace_informations');
+            }
+        }
 
         return $this->render('mes_informations/index.html.twig', [
             'formulaire' => $formulaire,
+            'formulaireMotDePasse' => $formulaireMotDePasse,
         ]);
     }
 }

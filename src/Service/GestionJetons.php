@@ -22,12 +22,13 @@ final class GestionJetons
     ) {}
 
     /**
-     * Crée un lien personnel pour un compte et renvoie son code.  
-     * 
+     * Crée un lien personnel pour un compte et renvoie son code.
+     *
      * @param Utilisateur $utilisateur Le compte concerné
-     * @param string $type L'usage du lien (confirmation ou réinitialisation)
-     * @param string $duree La durée de validité, par exemple << +24 hours >>
-     *  
+     * @param string $type L'usage du lien (confirmation, réinitialisation ou changement_email)
+     * @param string $duree La durée de validité, par exemple « +24 hours »
+     * @param string|null $nouvelEmail La nouvelle adresse mail à confirmer, s'il y en a une
+     *
      * @return string Le code à mettre dans le lien, jamais enregistré en clair
      */
     public function creer(
@@ -38,15 +39,7 @@ final class GestionJetons
     ): string {
 
         // Un seul lien valable à la fois : les anciens expirent maintenant
-        $anciensJetons = $this->jetonRepository->findBy([
-            'utilisateur' => $utilisateur,
-            'type' => $type,
-            'dateUtilisation' => null,
-        ]);
-
-        foreach ($anciensJetons as $ancienJeton) {
-            $ancienJeton->setDateExpiration(new \DateTimeImmutable());
-        }
+        $this->annuler($utilisateur, $type);
 
         // 32 octets au hasard, écrits en 64 caractères lisibles
         $code = bin2hex(random_bytes(32));
@@ -58,23 +51,40 @@ final class GestionJetons
         $jeton->setCode($empreinte);
         $jeton->setType($type);
         $jeton->setDateExpiration(new \DateTimeImmutable($duree));
-        $jeton->setUtilisateur($utilisateur); 
+        $jeton->setUtilisateur($utilisateur);
         $jeton->setNouvelEmail($nouvelEmail);
 
         $this->entityManager->persist($jeton);
         $this->entityManager->flush();
 
-
-        return $code;  
+        return $code;
     }
 
+    /**
+     * Annule les liens d'un compte qui n'ont pas encore servi. L'enregistrement est fait par la méthode qui l'appelle.
+     *
+     * @param Utilisateur $utilisateur Le compte concerné
+     * @param string $type L'usage des liens à annuler
+     */
+    public function annuler(Utilisateur $utilisateur, string $type): void
+    {
+        $jetons = $this->jetonRepository->findBy([
+            'utilisateur' => $utilisateur,
+            'type' => $type,
+            'dateUtilisation' => null,
+        ]);
+
+        foreach ($jetons as $jeton) {
+            $jeton->setDateExpiration(new \DateTimeImmutable());
+        }
+    }
 
     /**
-     * Cherche un jeton encore valable à partir de son code. 
-     * 
-     * @param string $code Le code contenu dans le lien 
-     * @param string $type L'usage du lien (confirmation ou réinitialisation)
-     * 
+     * Cherche un jeton encore valable à partir de son code.
+     *
+     * @param string $code Le code contenu dans le lien
+     * @param string $type L'usage du lien (confirmation, réinitialisation ou changement_email)
+     *
      * @return Jeton|null Le jeton, ou null s'il est inconnu, déjà utilisé ou expiré
      */
     public function trouver(string $code, string $type): ?Jeton
@@ -86,7 +96,7 @@ final class GestionJetons
             return null;
         }
 
-        // Jeton déjà utilisé 
+        // Jeton déjà utilisé
         if ($jeton->getDateUtilisation()) {
             return null;
         }
