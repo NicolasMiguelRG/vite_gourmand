@@ -18,6 +18,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 final class MesInformationsController extends AbstractController
 {
@@ -30,8 +31,9 @@ final class MesInformationsController extends AbstractController
      * @param UtilisateurRepository $utilisateurRepository La lecture de la table des utilisateurs
      * @param GestionJetons $gestionJetons La création du lien de confirmation
      * @param MailerInterface $mailer Le service d'envoi des mails
-     * @param LoggerInterface $logErreur Le journal des erreurs     
-      
+     * @param LoggerInterface $logErreur Le journal des erreurs    
+     * @param RateLimiterFactoryInterface $changementEmailLimiter La limite de demandes par visiteur 
+     * 
      * 
      * @return Response La page « Mes informations », ou une redirection après l'enregistrement
      */
@@ -44,6 +46,7 @@ final class MesInformationsController extends AbstractController
         GestionJetons $gestionJetons,
         MailerInterface $mailer,
         LoggerInterface $logErreur,
+        RateLimiterFactoryInterface $changementEmailLimiter,
     ): Response {
         /**@var Utilisateur $utilisateur */
         $utilisateur = $this->getUser();
@@ -63,6 +66,16 @@ final class MesInformationsController extends AbstractController
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
 
             if ($informations->email !== $utilisateur->getEmail()) {
+
+                $limite = $changementEmailLimiter->create($request->getClientIp());
+
+                if (!$limite->consume()->isAccepted()) {
+                    $formulaire->get('email')->addError(new FormError('Vous avez fait trop de tentatives. Réessayez dans une heure.'));
+
+                    return $this->render('mes_informations/index.html.twig', [
+                        'formulaire' => $formulaire,
+                    ]);
+                }
 
                 if ($informations->motDePasseActuel === null || !$hacheur->isPasswordValid($utilisateur, $informations->motDePasseActuel)) {
 
@@ -108,7 +121,7 @@ final class MesInformationsController extends AbstractController
                     ]);
                 }
 
-                $this->addFlash('warning', 'Cliquez sur le lien envoyé à votre nouveau adresse mail pour le confirmer. En attendant, votre adresse mail actuel reste actif.');
+                $this->addFlash('warning', 'Cliquez sur le lien envoyé à votre nouvelle adresse mail pour la confirmer. En attendant, votre adresse mail actuelle reste active.');
             }
 
             $utilisateur->setNom($informations->nom);

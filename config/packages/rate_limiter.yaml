@@ -23,3 +23,9 @@ framework:
           policy: 'sliding_window'
           limit: 5
           interval: '1 hour'
+
+        # Changement d'adresse mail :  demandes par heure et par visiteur
+        changement_email:
+          policy: 'sliding_window'
+          limit: 5
+          interval: '1 hour'
