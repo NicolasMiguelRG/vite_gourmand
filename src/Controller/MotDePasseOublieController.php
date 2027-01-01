@@ -153,6 +153,8 @@ final class MotDePasseOublieController extends AbstractController
             $utilisateur->setPassword($hacheur->hashPassword($utilisateur, $nouveauMotDePasse->motDePasse));
 
             $jeton->setDateUtilisation(new \DateTimeImmutable());
+            // Annule une demande de changement d'adresse mail en attente
+            $gestionJetons->annuler($utilisateur, 'changement_email');
             $entityManager->flush();
 
             $request->getSession()->remove('code_reinitialisation');
@@ -166,7 +168,6 @@ final class MotDePasseOublieController extends AbstractController
 
             try {
                 $mailer->send($mail);
-
             } catch (TransportExceptionInterface $e) {
                 $logErreur->error('Mot de passe modifié : échec de l\'envoi du mail.', [
                     'utilisateur_id' => $utilisateur->getId(),

@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes informations - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5">
+        <div class="bandeau-profil mb-4">
+            <div class="initiales" aria-hidden="true">{{ app.user.prenom|first|upper }}{{ app.user.nom|first|upper }}</div>
+            <div>
+                <h1 class="h2 mb-0">Mes informations</h1>
+                <p class="mb-0">{{ app.user.prenom }} {{ app.user.nom }}</p>
+            </div>
+        </div>
+
+        <div class="grille-profil">
+            {{ form_start(formulaire, {'attr': {'novalidate': 'novalidate'}}) }}
+                {{ form_errors(formulaire) }}
+
+                <div class="carte-formulaire carte-profil" data-controller="carte">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h3 mb-0">Vos coordonnées</h2>
+                        {% include 'mes_informations/_boutons.html.twig' with { titre: 'vos coordonnées' } %}
+                    </div>
+
+                    <dl data-carte-target="lecture">
+                        <dt>Prénom</dt>
+                        <dd>{{ app.user.prenom }}</dd>
+                        <dt>Nom</dt>
+                        <dd>{{ app.user.nom }}</dd>
+                        <dt>Téléphone portable (GSM)</dt>
+                        <dd>{{ app.user.telephone }}</dd>
+                    </dl>
+
+                    <div data-carte-target="modification" hidden>
+                        {{ form_row(formulaire.prenom) }}
+                        {{ form_row(formulaire.nom) }}
+                        {{ form_row(formulaire.telephone) }}
+                    </div>
+                </div>
+
+                <div class="carte-formulaire carte-profil" data-controller="carte">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h3 mb-0">Votre adresse</h2>
+                        {% include 'mes_informations/_boutons.html.twig' with { titre: 'votre adresse' } %}
+                    </div>
+
+                    <dl data-carte-target="lecture">
+                        <dt>Numéro et rue</dt>
+                        <dd>{{ app.user.adresse }}</dd>
+                        <dt>Ville</dt>
+                        <dd>{{ app.user.ville }}</dd>
+                        <dt>Code postal</dt>
+                        <dd>{{ app.user.codePostal }}</dd>
+                    </dl>
+
+                    <div data-carte-target="modification" hidden>
+                        {{ form_row(formulaire.adresse) }}
+                        {{ form_row(formulaire.ville) }}
+                        {{ form_row(formulaire.codePostal) }}
+                    </div>
+                </div>
+
+                <div class="carte-formulaire carte-profil" data-controller="carte">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h3 mb-0">Votre adresse mail</h2>
+                        {% include 'mes_informations/_boutons.html.twig' with { titre: 'votre adresse mail' } %}
+                    </div>
+
+                    <dl data-carte-target="lecture">
+                        <dt>Adresse mail</dt>
+                        <dd>{{ app.user.email }}</dd>
+                    </dl>
+
+                    <div data-carte-target="modification" hidden>
+                        {{ form_row(formulaire.email) }}
+                        {{ form_row(formulaire.motDePasseActuel) }}
+                    </div>
+                </div>
+            {{ form_end(formulaire) }}
+
+            {{ form_start(formulaireMotDePasse, {'attr': {'novalidate': 'novalidate'}}) }}
+                {{ form_errors(formulaireMotDePasse) }}
+
+                <div class="carte-formulaire carte-profil" data-controller="carte">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h3 mb-0">Votre mot de passe</h2>
+                        {% include 'mes_informations/_boutons.html.twig' with { titre: 'votre mot de passe' } %}
+                    </div>
+
+                    <dl data-carte-target="lecture">
+                        <dt>Mot de passe</dt>
+                        <dd>••••••••••</dd>
+                    </dl>
+
+                    <div data-carte-target="modification" hidden>
+                        {{ form_row(formulaireMotDePasse.motDePasseActuel) }}
+                        {{ form_row(formulaireMotDePasse.motDePasse) }}
+                    </div>
+                </div>
+            {{ form_end(formulaireMotDePasse) }}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,90 @@
+// Mes informations, bandeau : initiales et nom sur fond chocolat
+.bandeau-profil {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background-color: $marque-chocolat;
+    color: $neutre-blanc;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+}
+
+// Mes informations, initiales : rond crème
+.initiales {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background-color: $neutre-fond;
+    color: $marque-chocolat;
+    font-family: $headings-font-family;
+    font-size: 1.5rem;
+}
+
+// Mes informations, cartes : trait caramel en haut
+.carte-profil {
+    border-top: 4px solid $marque-accent;
+}
+
+// Mes informations, lecture : libellé discret, valeur bien lisible
+.carte-profil dt {
+    font-weight: 400;
+    color: $neutre-texte-secondaire;
+}
+
+.carte-profil dd {
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+}
+
+// Boutons ronds : crayon, croix et disquette
+.bouton-rond {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid $marque-principale;
+    border-radius: 50%;
+    background-color: $neutre-surface;
+    color: $marque-principale;
+}
+
+.bouton-rond svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+// Bouton rond plein : la disquette
+.bouton-rond-plein {
+    background-color: $marque-principale;
+    color: $neutre-blanc;
+}
+
+// Boutons ronds au survol : chocolat
+.bouton-rond:hover {
+    background-color: $marque-chocolat;
+    border-color: $marque-chocolat;
+    color: $neutre-blanc;
+}
+
+// Mes informations, grille : une carte par ligne sur mobile, deux sur ordinateur
+.grille-profil {
+    display: grid;
+    gap: 1.5rem;
+
+    @include media-breakpoint-up(lg) {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+// Mes informations, formulaires : leurs cartes se placent directement dans la grille
+.grille-profil>form {
+    display: contents;
+}

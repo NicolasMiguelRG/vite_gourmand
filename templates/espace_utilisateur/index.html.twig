@@ -6,6 +6,7 @@
     <div class="container-lg py-5">
         <h1>Bonjour {{ app.user.prenom }}</h1>
         <p>Bienvenue dans votre espace.</p>
+        <p><a class="btn btn-primary" href="{{ path('app_espace_informations') }}">Mes informations</a></p>
         {% include 'partials/_deconnexion.html.twig' %}
     </div>
 {% endblock %}

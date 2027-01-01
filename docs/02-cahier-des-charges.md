@@ -142,11 +142,16 @@ l'administrateur peut le faire aussi.
 
 #### Informations personnelles
 
+- Page « Mes informations » : les données sont affichées en cartes, et un crayon ouvre la modification de chaque carte
 - Modification de ses informations personnelles : nom, prénom, numéro de GSM, adresse postale (numéro et rue, code postal, ville) et adresse mail
-- Changement d'adresse mail : mot de passe actuel exigé, adresse refusée si elle est déjà utilisée, et mail d'alerte envoyé à l'ancienne adresse
+- Changement d'adresse mail : mot de passe actuel exigé, puis lien de confirmation envoyé à la nouvelle adresse ; l'ancienne reste active jusqu'au clic sur ce lien
+- Alerte envoyée à l'ancienne adresse dès la demande, avec un lien pour changer le mot de passe si l'utilisateur n'en est pas l'auteur
+- Adresse déjà utilisée : changement refusé avec un message, et aucun mail envoyé
 - Changement de mot de passe dans un formulaire séparé : mot de passe actuel exigé, nouveau mot de passe saisi deux fois à l'identique, puis mail informant l'utilisateur de la modification, sans le contenir
+- Nombre de demandes limité, pour l'adresse mail comme pour le mot de passe
 - Informations modifiées utilisées pour préremplir les prochaines commandes, sans changer les commandes existantes
 - Message confirmant l'enregistrement des modifications
+- Bouton pour afficher ou cacher le mot de passe saisi, dans tous les formulaires du site
 
 ### Espace employé
 
@@ -269,6 +274,7 @@ que j'ai faits lorsque l'expression du besoin était incomplète ou ambiguë. Il
 - **RG-12** : Il existe un seul compte administrateur, créé par le développeur ; aucun compte administrateur ne peut être créé depuis l'application (p. 9).
 - **RG-33** : Un compte créé par inscription n'est activé qu'après confirmation de l'adresse mail. Le lien de confirmation est à usage unique et valable 24 heures. Un nouveau lien peut être demandé depuis la page de connexion : il annule le précédent (interprétation).
 - **RG-34** : Le lien de réinitialisation du mot de passe est valable 1 heure et ne peut être utilisé qu'une seule fois : il ne fonctionne plus dès que le mot de passe a été modifié. Une nouvelle demande annule le lien précédent (interprétation).
+- **RG-41** : Une nouvelle adresse mail ne remplace l'ancienne qu'après confirmation, par un lien à usage unique valable 24 heures, envoyé à la nouvelle adresse. Une nouvelle demande ou un changement de mot de passe annule la demande en attente (interprétation).
 
 ### Calcul du prix d'une commande
 
@@ -340,7 +346,8 @@ que j'ai faits lorsque l'expression du besoin était incomplète ou ambiguë. Il
 | RG-37                          | Le contenu affiché d'un avis n'est pas précisé                                                                         | Nom du client masqué (minimisation des données, RGPD) ; menu indiqué pour donner du sens à l'avis                                                                                                                                                                                                                                                                                                                    |
 | RG-38                          | Le format des horaires n'est pas précisé                                                                               | Deux plages par jour pour gérer les journées coupées, ou « Fermé »                                                                                                                                                                                                                                                                                                                                                   |
 | RG-39                          | Les commandes comptées ne sont pas précisées                                                                           | Les annulées sont exclues : elles ne reflètent pas la popularité réelle d'un menu. Période filtrée sur la date de la prestation, la même pour les deux statistiques : un chiffre d'affaires est réalisé quand la prestation est livrée.                                                                                                                                                                              |
-| RG-40                          | Le calcul du chiffre d'affaires n'est pas précisé                                                                      | Livraison à part, car elle ne dépend pas du menu ; réalisé et prévisionnel distingués pour ne pas compter de l'argent pas encore gagné                                                                                                                                                                                                                                                                               |
+| RG-40                          | Le calcul du chiffre d'affaires n'est pas précisé                                                                      | Livraison à part, car elle ne dépend pas du menu ; réalisé et prévisionnel distingués pour ne pas compter de l'argent pas encore gagné                                                                                                                                                                                                    
+| RG-41 | Le changement d'adresse mail n'est pas détaillé | L'adresse sert d'identifiant : la confirmer évite de perdre l'accès au compte à cause d'une faute de frappe, et l'alerte à l'ancienne adresse protège d'un changement fait par quelqu'un d'autre. Une adresse déjà utilisée est refusée tout de suite, pour que l'utilisateur sache que le changement est impossible ; la limite de demandes empêche de tester des adresses en série |                                                                       |
 | Filtre « nombre de personnes » | Le filtre peut se lire « minimum égal à » ou « menus possibles pour ce nombre »                                        | Menus dont le minimum est inférieur ou égal au nombre saisi : le visiteur saisit son nombre de convives et voit les menus qu'il peut commander                                                                                                                                                                                                                                                                       |
 | Bon de livraison               | Aucun document n'est prévu pour la livraison                                                                           | Bon de livraison en PDF, ajouté en priorité P2 : le livreur dispose des coordonnées utiles. Il ne contient que les données nécessaires à la livraison (minimisation des données, RGPD) ; le contenu du sac est vérifié par l'employé, pas par le livreur                                                                                                                                                             |
 

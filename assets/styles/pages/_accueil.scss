@@ -1,12 +1,13 @@
 // Hero : photo assombrie par un voile brun à 70% (texte blanc lisible), espace plus grand sur ordinateur.
 .hero {
-    background-image: 
+    background-image:
         linear-gradient(rgba($neutre-texte, 0.7), rgba($neutre-texte, 0.7)),
         url(../images/hero-accueil.jpg);
     background-size: cover;
     background-position: center;
     color: $neutre-blanc;
     padding-block: 1.5rem;
+
     @include media-breakpoint-up(lg) {
         padding-block: 6rem;
     }
@@ -15,6 +16,7 @@
 // section-accueil : gabarit d'espace commun des sections d'accueil
 .section-accueil {
     padding-block: 2rem;
+
     @include media-breakpoint-up(lg) {
         padding-block: 4rem;
     }

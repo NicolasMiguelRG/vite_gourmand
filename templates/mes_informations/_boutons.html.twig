@@ -1,0 +1,14 @@
+{# Boutons d'une carte : le crayon en lecture, la croix et la disquette en modification #}
+<button type="button" class="bouton-rond" data-carte-target="crayon" data-action="carte#ouvrir" aria-label="Modifier : {{ titre }}">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg>
+</button>
+
+<div data-carte-target="actions" hidden>
+    {# La croix recharge la page : rien n'est enregistré #}
+    <a class="bouton-rond" href="{{ path('app_espace_informations') }}" aria-label="Annuler">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+    <button type="submit" class="bouton-rond bouton-rond-plein" aria-label="Enregistrer">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>
+    </button>
+</div>

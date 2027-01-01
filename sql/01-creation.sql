@@ -43,6 +43,7 @@ CREATE TABLE jeton (
     type VARCHAR(20) NOT NULL,
     date_expiration DATETIME NOT NULL,
     date_utilisation DATETIME,
+    nouvel_email VARCHAR(255),
     utilisateur_id INT NOT NULL,
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(utilisateur_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
