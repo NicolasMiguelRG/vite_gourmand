@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Controller;
+
+use App\Dto\ModificationInformations;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use App\Entity\Utilisateur;
+use App\Form\ModificationInformationsType;
+use App\Repository\UtilisateurRepository;
+use App\Service\GestionJetons;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\MailerInterface;
+
+final class MesInformationsController extends AbstractController
+{
+    /**
+     * Affiche les informations de l'utilisateur connecté et enregistre ses modifications.
+     *
+     * @param Request $request La requête, qui contient la saisie de l'utilisateur
+     * @param EntityManagerInterface $entityManager L'enregistrement en base
+     * @param UserPasswordHasherInterface $hacheur L'outil qui vérifie le mot de passe actuel
+     * @param UtilisateurRepository $utilisateurRepository La lecture de la table des utilisateurs
+     * @param GestionJetons $gestionJetons La création du lien de confirmation
+     * @param MailerInterface $mailer Le service d'envoi des mails
+     * @param LoggerInterface $logErreur Le journal des erreurs     
+      
+     * 
+     * @return Response La page « Mes informations », ou une redirection après l'enregistrement
+     */
+    #[Route('/espace/utilisateur/informations', name: 'app_espace_informations')]
+    public function modifier(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        UserPasswordHasherInterface $hacheur,
+        UtilisateurRepository $utilisateurRepository,
+        GestionJetons $gestionJetons,
+        MailerInterface $mailer,
+        LoggerInterface $logErreur,
+    ): Response {
+        /**@var Utilisateur $utilisateur */
+        $utilisateur = $this->getUser();
+
+        $informations = new ModificationInformations();
+        $informations->nom = $utilisateur->getNom();
+        $informations->prenom = $utilisateur->getPrenom();
+        $informations->telephone = $utilisateur->getTelephone();
+        $informations->email = $utilisateur->getEmail();
+        $informations->adresse = $utilisateur->getAdresse();
+        $informations->codePostal = $utilisateur->getCodePostal();
+        $informations->ville = $utilisateur->getVille();
+
+        $formulaire = $this->createForm(ModificationInformationsType::class, $informations);
+        $formulaire->handleRequest($request);
+
+        if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+
+            if ($informations->email !== $utilisateur->getEmail()) {
+
+                if ($informations->motDePasseActuel === null || !$hacheur->isPasswordValid($utilisateur, $informations->motDePasseActuel)) {
+
+                    $formulaire->get('motDePasseActuel')->addError(new FormError('Le mot de passe actuel est manquant ou incorrect.'));
+
+                    return $this->render('mes_informations/index.html.twig', [
+                        'formulaire' => $formulaire,
+                    ]);
+                }
+
+                $compteExistant = $utilisateurRepository->findOneBy(['email' => $informations->email]);
+
+                if ($compteExistant === null) {
+
+                    $code = $gestionJetons->creer($utilisateur, 'changement_email', '24 hours', $informations->email);
+
+                    $mail = (new TemplatedEmail())
+                        ->to($informations->email)
+                        ->subject('Confirmez votre nouvelle adresse mail - Vite & Gourmand')
+                        ->textTemplate('mails/changement_email.txt.twig')
+                        ->context(['compte' => $utilisateur, 'code' => $code]);
+                } else {
+
+                    $mail = (new TemplatedEmail())
+                        ->to($compteExistant->getEmail())
+                        ->subject('Vous avez déjà un compte - Vite & Gourmand')
+                        ->textTemplate('mails/email_deja_utilise.txt.twig')
+                        ->context(['compte' => $compteExistant]);
+                }
+
+                try {
+                    $mailer->send($mail);
+                } catch (TransportExceptionInterface $e) {
+                    $logErreur->error('Changement d\'adresse mail : échech de l\'envoi du mail.', [
+                        'utilisateur_id' => $utilisateur->getId(),
+                        'erreur' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            $utilisateur->setNom($informations->nom);
+            $utilisateur->setPrenom($informations->prenom);
+            $utilisateur->setTelephone(str_replace(' ', '', $informations->telephone));
+            $utilisateur->setAdresse($informations->adresse);
+            $utilisateur->setCodePostal($informations->codePostal);
+            $utilisateur->setVille($informations->ville);
+
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Vos informations ont été enregistrées.');
+
+            return $this->redirectToRoute('app_espace_informations');
+        }
+
+
+        return $this->render('mes_informations/index.html.twig', [
+            'formulaire' => $formulaire,
+        ]);
+    }
+}

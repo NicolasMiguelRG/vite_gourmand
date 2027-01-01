@@ -42,7 +42,7 @@ final class ConfirmationController extends AbstractController
 
         //Jeton inconnu, déjà utilisé ou expiré
         if ($jeton === null) {
-            
+
             $this->addFlash('danger', 'Ce lien n\'est plus valable. Connectez-vous : si votre compte n\'est pas encore actif, vous pourrez recevoir un nouveau lien.');
 
             return $this->redirectToRoute('app_connexion');
@@ -126,5 +126,44 @@ final class ConfirmationController extends AbstractController
         $this->addFlash('success', 'Si votre compte attend sa confirmation, vous allez recevoir un nouveau lien par mail.');
 
         return $this->redirectToRoute('app_connexion');
+    }
+
+
+    /**
+     * Remplace l'adresse mail du compte lié au lien reçu par mail.
+     *
+     * @param string $code Le code contenu dans le lien
+     * @param UtilisateurRepository $utilisateurRepository La lecture de la table des utilisateurs
+     * @param GestionJetons $gestionJetons La vérification du lien
+     * @param EntityManagerInterface $entityManager L'enregistrement en base
+     *
+     * @return Response Une redirection vers la page « Mes informations »
+     */
+    #[Route('/changement-email/{code}', name: 'app_confirmation_email')]
+    public function confirmerEmail(
+        string $code,
+        UtilisateurRepository $utilisateurRepository,
+        GestionJetons $gestionJetons,
+        EntityManagerInterface $entityManager,
+    ): Response {
+
+        $jeton = $gestionJetons->trouver($code, 'changement_email');
+
+        if ($jeton === null || $utilisateurRepository->findOneBy(['email' => $jeton->getNouvelEmail()]) !== null) {
+
+            $this->addFlash('danger', 'Ce lien n\'est plus valable. Faites une nouvelle demande.');
+
+            return $this->redirectToRoute('app_espace_informations');
+        }
+
+        $jeton->getUtilisateur()->setEmail($jeton->getNouvelEmail());
+
+        $maintenant = new \DateTimeImmutable();
+        $jeton->setDateUtilisation($maintenant);
+
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Votre nouvelle adresse mail est confirmée. Utilisez-la pour vous connecter.');
+        return $this->redirectToRoute('app_espace_informations');
     }
 }

@@ -34,6 +34,7 @@ final class GestionJetons
         Utilisateur $utilisateur,
         string $type,
         string $duree,
+        ?string $nouvelEmail = null,
     ): string {
 
         // Un seul lien valable à la fois : les anciens expirent maintenant
@@ -58,6 +59,7 @@ final class GestionJetons
         $jeton->setType($type);
         $jeton->setDateExpiration(new \DateTimeImmutable($duree));
         $jeton->setUtilisateur($utilisateur); 
+        $jeton->setNouvelEmail($nouvelEmail);
 
         $this->entityManager->persist($jeton);
         $this->entityManager->flush();

@@ -30,6 +30,9 @@ class Jeton
     #[ORM\JoinColumn(referencedColumnName:'utilisateur_id', nullable: false)]
     private ?Utilisateur $utilisateur = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $nouvelEmail = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -91,6 +94,18 @@ class Jeton
     public function setUtilisateur(?Utilisateur $utilisateur): static
     {
         $this->utilisateur = $utilisateur;
+
+        return $this;
+    }
+
+    public function getNouvelEmail(): ?string
+    {
+        return $this->nouvelEmail;
+    }
+
+    public function setNouvelEmail(?string $nouvelEmail): static
+    {
+        $this->nouvelEmail = $nouvelEmail;
 
         return $this;
     }

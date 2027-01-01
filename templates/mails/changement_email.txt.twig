@@ -1,0 +1,14 @@
+{# Lien pour confirmer une nouvelle adresse mail #}
+Bonjour {{ compte.prenom }},
+
+Vous avez demandé à utiliser cette adresse mail pour votre compte Vite & Gourmand.
+
+Pour la confirmer, cliquez sur ce lien :
+
+{{ url('app_confirmation_email', { code: code }) }}
+
+Ce lien est valable 24 heures et ne fonctionne qu'une seule fois. Tant que vous n'avez pas cliqué, votre ancienne adresse reste active.
+
+Si vous n'êtes pas à l'origine de cette demande, vous n'avez rien à faire.
+
+L'équipe Vite & Gourmand

@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes informations - Vite & Gourmand{% endblock %}
+
+{% block body %}
+    <div class="container-lg py-5">
+        <h1>Mes informations</h1>
+
+        {{ form_start(formulaire, {'attr': {'novalidate': 'novalidate'}}) }}
+            {{ form_errors(formulaire) }}
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="carte-formulaire h-100">
+                        <fieldset>
+                            <legend class="titre-trait h3 mt-0">Vos coordonnées</legend>
+                            {{ form_row(formulaire.prenom) }}
+                            {{ form_row(formulaire.nom) }}
+                            {{ form_row(formulaire.telephone) }}
+                        </fieldset>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="carte-formulaire h-100">
+                        <fieldset>
+                            <legend class="titre-trait h3 mt-0">Votre adresse</legend>
+                            {{ form_row(formulaire.adresse) }}
+                            {{ form_row(formulaire.ville) }}
+                            {{ form_row(formulaire.codePostal) }}
+                        </fieldset>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="carte-formulaire h-100">
+                        <fieldset>
+                            <legend class="titre-trait h3 mt-0">Votre adresse mail</legend>
+                            {{ form_row(formulaire.email) }}
+                            {{ form_row(formulaire.motDePasseActuel) }}
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-4">Enregistrer</button>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}
